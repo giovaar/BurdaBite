@@ -1,0 +1,50 @@
+namespace BurdaBite.Entidades;
+
+public record Categoria(int Id, string Nombre, string Descripcion, bool Activo = true);
+public record Producto(int Id, int IdCategoria, string Codigo, string Nombre, string Descripcion,
+    decimal Precio, int Stock, int StockMinimo, bool Activo = true, string Imagen = "")
+{
+    public static bool NombreImagenValido(string nombre) => nombre.Length is > 0 and <= 120
+        && !nombre.Contains("..", StringComparison.Ordinal)
+        && nombre.All(c => char.IsLetterOrDigit(c) || c is '.' or '_' or '-' or ' ')
+        && Path.GetExtension(nombre).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png";
+}
+public record Cliente(int Id, string Nombre, string Telefono, string Correo, bool Activo = true);
+public record Promocion(int Id, int IdProducto, string Nombre, decimal Porcentaje,
+    DateTime Inicio, DateTime Fin, bool Activo = true);
+public record Meta(int Id, string Nombre, string Tipo, decimal Objetivo, DateTime Inicio, DateTime Fin, bool Activo = true);
+public record Articulo(Producto Producto, string Categoria, decimal DescuentoUnitario)
+{
+    public decimal PrecioFinal => Producto.Precio - DescuentoUnitario;
+}
+public record CantidadProducto(int IdProducto, int Cantidad);
+public record LineaPedido(int IdProducto, string Producto, string Categoria, int Cantidad, decimal Precio, decimal Descuento)
+{
+    public decimal Subtotal => Precio * Cantidad;
+}
+public record Historial(string Estado, DateTime Fecha, string Observaciones);
+public record Pago(int Id, string Metodo, decimal Monto, string Referencia, string Estado, DateTime Fecha, DateTime? FechaConfirmacion = null);
+public record Movimiento(int IdProducto, string Tipo, int Cantidad, int Anterior, int Nuevo, string Motivo, DateTime Fecha);
+public record Pedido(int Id, DateTime Fecha, string Modalidad, string Estado, string Observaciones,
+    decimal Subtotal, decimal Descuento, LineaPedido[] Lineas, Historial[] Historial, Pago[] Pagos, string Token, Guid Solicitud, bool DescuentoPorLineaDisponible = true)
+{
+    public decimal Total => Subtotal - Descuento;
+    public decimal Cobrado => Pagos.Where(p => p.Estado == "Confirmado").Sum(p => p.Monto);
+}
+public record EventoAuditoria(DateTime Fecha, string Operacion);
+public record Seguimiento(int Id, string Estado);
+public record Credencial(byte[] UsuarioHash, byte[] ContrasenaHash, byte[] Sal);
+public record Venta(string Grupo, int Pedidos, int Unidades, decimal Bruto, decimal Descuento, decimal Neto, decimal Cobrado);
+public record Cumplimiento(Meta Meta, decimal Alcanzado)
+{
+    public decimal Pendiente => Math.Max(0, Meta.Objetivo - Alcanzado);
+    public decimal Porcentaje => 100 * Alcanzado / Meta.Objetivo;
+    public string Estado => !Meta.Activo ? "Inactiva" : Pendiente == 0 ? "Cumplida" :
+        FechaPanama.Hoy > Meta.Fin.Date ? "Vencida" : FechaPanama.Hoy < Meta.Inicio.Date ? "Programada" : "En curso";
+}
+public static class FechaPanama
+{
+    public static DateTime Local(DateTime utc) => utc.AddHours(-5);
+    public static DateTime Hoy => Local(DateTime.UtcNow).Date;
+}
+public sealed class ReglaException(string mensaje) : Exception(mensaje);

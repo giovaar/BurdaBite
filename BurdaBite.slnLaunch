@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "BurdaBite",
+    "Projects": [
+      {
+        "Path": "BurdaBite.Presentacion\\BurdaBite.Presentacion.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

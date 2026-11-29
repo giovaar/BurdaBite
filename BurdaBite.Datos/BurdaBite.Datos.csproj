@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BurdaBite.Entidades/BurdaBite.Entidades.csproj" />
+  </ItemGroup>
+  <ItemGroup><PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" /></ItemGroup>
+<ItemGroup><FrameworkReference Include="Microsoft.WindowsDesktop.App" /></ItemGroup></Project>
+
+

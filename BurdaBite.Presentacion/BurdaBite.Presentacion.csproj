@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BurdaBite.Negocio/BurdaBite.Negocio.csproj" />
+    <ProjectReference Include="../BurdaBite.Entidades/BurdaBite.Entidades.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Formularios/**/FormularioPrincipal.cs;Formularios/**/FormularioAdministracion.cs;Formularios/**/FormularioAcceso.cs;Formularios/**/FormularioEditor.cs;Formularios/**/FormularioDetallePedido.cs;Formularios/**/FormularioImportacion.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Formularios/**/Vista*.cs;Controles/VistaRegistros.cs;Formularios/Administracion/Campos*.cs">
+      <SubType Condition="!$([System.String]::Copy('%(Filename)').EndsWith('.Designer'))">UserControl</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>
+

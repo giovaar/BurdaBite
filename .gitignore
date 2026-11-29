@@ -1,0 +1,54 @@
+﻿# Salidas de compilación y pruebas
+**/bin/
+**/obj/
+TestResults/
+**/*.TestResults/
+
+# Estado local de IDE y herramientas
+.vs/
+.vscode/
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.iml
+/.dotnet-cli/
+
+# Configuración privada y secretos locales
+.env
+.env.*
+!.env.example
+**/*.local.json
+**/*.private.json
+**/secrets.json
+**/appsettings.Development.json
+
+# Datos de ejecución y exportaciones locales
+*.csv
+demo.json
+demo.json.lock
+demo.json.tmp
+**/demo.json
+**/demo.json.lock
+**/demo.json.tmp
+
+# Bases de datos, respaldos y paquetes locales
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.bacpac
+*.dacpac
+*.zip
+
+# Temporales y registros
+*.tmp
+*.temp
+*.log
+*.cache
+*.pdb
+*.dll
+*.exe
+~$*
+.DS_Store
+Thumbs.db

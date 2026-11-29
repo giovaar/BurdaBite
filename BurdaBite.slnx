@@ -1,0 +1,51 @@
+<Solution>
+  <Project Path="BurdaBite.Presentacion/BurdaBite.Presentacion.csproj" />
+  <Project Path="BurdaBite.Negocio/BurdaBite.Negocio.csproj" />
+  <Project Path="BurdaBite.Datos/BurdaBite.Datos.csproj" />
+  <Project Path="BurdaBite.Entidades/BurdaBite.Entidades.csproj" />
+  <Project Path="BurdaBite.Tests/BurdaBite.Tests.csproj" />
+  <Folder Name="/Database/">
+    <File Path="Database/00_Instalacion_Local.sql" />
+    <File Path="Database/01_Tablas_Principales.sql" />
+    <File Path="Database/02_Pedidos_Pagos.sql" />
+    <File Path="Database/03_Gestion_Comercial.sql" />
+    <File Path="Database/04_Procedimientos_CRUD.sql" />
+    <File Path="Database/05_Procedimientos_Operaciones.sql" />
+    <File Path="Database/06_Vistas_Informes.sql" />
+    <File Path="Database/07_Datos_Demostracion.sql" />
+    <File Path="Database/08_Seguridad.sql" />
+    <File Path="Database/09_Pruebas_Integrales.sql" />
+    <File Path="Database/10_Contrato_Publico.sql" />
+    <File Path="Database/11_Inspeccion_Contratos.sql" />
+    <File Path="Database/12_Propuesta_Promociones_Usuario.sql" />
+    <File Path="Database/13_Propuesta_Administracion.sql" />
+    <File Path="Database/14_Verificacion_Accesos.sql" />
+  </Folder>
+  <Folder Name="/Documentacion/">
+    <File Path="Documentacion/01_Instalacion.md" />
+    <File Path="Documentacion/02_Azure.md" />
+    <File Path="Documentacion/03_Manuales.md" />
+    <File Path="Documentacion/04_Arquitectura.md" />
+    <File Path="Documentacion/05_Base_de_datos.md" />
+    <File Path="Documentacion/06_Herramientas.md" />
+    <File Path="Documentacion/07_Matriz_requisitos.md" />
+    <File Path="Documentacion/08_Evidencias.md" />
+    <File Path="Documentacion/09_Sustentacion.md" />
+    <File Path="Documentacion/10_Verificacion_Entrega.md" />
+    <File Path="Documentacion/11_Borrador_Informe.md" />
+    <File Path="Documentacion/12_Borrador_Presentacion.md" />
+    <File Path="Documentacion/13_Colaboracion.md" />
+    <File Path="Documentacion/Verificar_Interfaz.ps1" />
+  </Folder>
+  <Folder Name="/Requisitos/">
+    <File Path="Requisitos/Proyecto_Final_C#2026 (1).pdf" />
+  </Folder>
+  <Folder Name="/Elementos de solución/">
+    <File Path="README.md" />
+    <File Path="PLAN.md" />
+    <File Path="PROGRESO.md" />
+    <File Path="AGENTS.md" />
+    <File Path=".env.example" />
+    <File Path=".gitignore" />
+  </Folder>
+</Solution>

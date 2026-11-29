@@ -1,0 +1,272 @@
+using BurdaBite.Controles;
+using BurdaBite.Entidades;
+using BurdaBite.Negocio;
+
+namespace BurdaBite.Formularios.Administracion;
+
+public sealed partial class FormularioAdministracion : Form
+{
+    private readonly Negocio.Administracion admin = null!;
+    private bool refrescandoCocina;
+
+    public FormularioAdministracion()
+    {
+        InitializeComponent();
+        foreach (var boton in lateral.Controls.OfType<Button>()) boton.Paint += Ilustraciones.IconoNavegacion;
+        Load += (_, _) => Tema.Aplicar(this);
+    }
+
+    internal FormularioAdministracion(Negocio.Administracion admin) : this()
+    {
+        this.admin = admin;
+        if (!admin.Demostracion) pie.Text = "  Administración · Azure SQL";
+        cocina.Interval = int.TryParse(Environment.GetEnvironmentVariable("BURGERBITE_COCINA_SEGUNDOS"), out int segundos)
+            ? Math.Clamp(segundos, 5, 300) * 1000 : 15_000;
+    }
+
+    private async void AlActualizarCocina(object? sender, EventArgs e) => await RefrescarCocina();
+    private void AlMostrar(object? sender, EventArgs e) => Seguro(Dashboard);
+
+    private void AlDashboard(object? sender, EventArgs e) => Seguro(Dashboard);
+    private void AlPedidos(object? sender, EventArgs e) => Seguro(Pedidos);
+    private void AlCocina(object? sender, EventArgs e) => Seguro(Cocina);
+    private void AlProductos(object? sender, EventArgs e) => Seguro(Productos);
+    private void AlCategorias(object? sender, EventArgs e) => Seguro(Categorias);
+    private void AlInventario(object? sender, EventArgs e) => Seguro(Inventario);
+    private void AlClientes(object? sender, EventArgs e) => Seguro(Clientes);
+    private void AlPagos(object? sender, EventArgs e) => Seguro(Pagos);
+    private void AlPromociones(object? sender, EventArgs e) => Seguro(Promociones);
+    private void AlMetas(object? sender, EventArgs e) => Seguro(Metas);
+    private void AlEstadisticas(object? sender, EventArgs e) => Seguro(() => Informes(true));
+    private void AlInformes(object? sender, EventArgs e) => Seguro(() => Informes(false));
+    private void AlAlertas(object? sender, EventArgs e) => Seguro(Alertas);
+    private void AlConfiguracion(object? sender, EventArgs e) => Seguro(Configuracion);
+    private void AlSalir(object? sender, EventArgs e) => Seguro(Close);
+
+    private void Encabezado(string titulo)
+    {
+        cocina.Stop();
+        tablero = null;
+        encabezado.Text = titulo;
+        var activo = lateral.Controls.OfType<Button>().FirstOrDefault(b => titulo.StartsWith(b.Text, StringComparison.Ordinal));
+        foreach (var boton in lateral.Controls.OfType<Button>())
+        {
+            boton.BackColor = boton == activo ? Tema.Amarillo : Tema.Carbon;
+            boton.ForeColor = boton == activo ? Tema.Carbon : Color.White;
+            boton.FlatAppearance.MouseOverBackColor = ControlPaint.Light(boton.BackColor, 0.85f);
+        }
+        Tema.Vaciar(contenido);
+    }
+
+    private void Mostrar(Control cuerpo)
+    {
+        Tema.Estilizar(cuerpo);
+        cuerpo.Dock = DockStyle.Fill;
+        contenido.Controls.Add(cuerpo);
+
+    }
+
+    private void Seguro(Action accion)
+    {
+        try { accion(); }
+        catch (ReglaException e) { MessageBox.Show(this, e.Message, Text); }
+        catch (Exception) { MessageBox.Show(this, "No se pudo completar la operación.", Text); }
+    }
+
+    private void Accion(Control barra, string texto, Action accion) => barra.Controls.Add(Tema.Boton(texto, () => Seguro(accion)));
+
+    private DataGridView Lista<T>(string titulo, T[] filas, string? busqueda, Action<T?> editar,
+        Func<T, bool> activo, Action<T, bool> cambiarEstado, Action recargar,
+        Action? extra = null, string? textoExtra = null, Action<VistaRegistros>? preparar = null) where T : class
+    {
+        Encabezado(titulo);
+        var vista = new VistaRegistros();
+        var tabla = vista.tabla;
+        vista.Nuevo += (_, _) => Seguro(() => editar(null));
+        vista.Editar += (_, _) => Seguro(() => editar(Elegido<T>(tabla)));
+        vista.Estado += (_, _) => Seguro(() =>
+        {
+            var registro = Elegido<T>(tabla);
+            bool activar = !activo(registro);
+            string accion = activar ? "reactivar" : "desactivar";
+            if (MessageBox.Show(this, $"¿Deseas {accion} el registro seleccionado?", Text, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            cambiarEstado(registro, activar);
+            MessageBox.Show(this, "Estado guardado.", Text);
+            recargar();
+        });
+        vista.botonextra.Visible = extra is not null;
+        if (extra is not null)
+        {
+            vista.botonextra.Text = textoExtra;
+            vista.Extra += (_, _) => Seguro(extra);
+        }
+        vista.entrada.Visible = busqueda is not null;
+        vista.entrada.PlaceholderText = busqueda ?? "";
+        void Filtrar() => tabla.DataSource = filas.Where(x => activo(x) != vista.desactivados.Checked &&
+            x.ToString()!.Contains(vista.entrada.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        vista.desactivados.CheckedChanged += (_, _) => Filtrar();
+        vista.entrada.TextChanged += (_, _) => Filtrar();
+        Filtrar();
+        preparar?.Invoke(vista);
+        Mostrar(vista);
+        return tabla;
+    }
+
+    private static T Elegido<T>(DataGridView tabla) where T : class => tabla.CurrentRow?.DataBoundItem as T ??
+        throw new ReglaException("Selecciona un registro.");
+
+    private static void CargarOpciones(ComboBox combo, IEnumerable<string> opciones, string? seleccion = null)
+    {
+        combo.Items.AddRange(opciones.Cast<object>().ToArray());
+        if (combo.Items.Count > 0) combo.SelectedIndex = 0;
+        if (seleccion is not null) combo.SelectedItem = seleccion;
+    }
+
+    private static string Valor(ComboBox combo) => combo.SelectedItem as string ?? throw new ReglaException("Selecciona una opción.");
+
+    private void Categorias()
+    {
+        Lista<Categoria>("Categorías", admin.Categorias(), "Buscar", actual =>
+        {
+            var campos = new CamposCategoria();
+            using var e = new FormularioEditor("Categoría", campos);
+            var nombre = campos.nombre;
+            nombre.Text = actual?.Nombre ?? "";
+            var descripcion = campos.descripcion;
+            descripcion.Text = actual?.Descripcion ?? "";
+            var activo = actual?.Activo ?? true;
+            if (e.Abrir(this, () => admin.Guardar(new Categoria(actual?.Id ?? 0, nombre.Text.Trim(), descripcion.Text.Trim(), activo)))) Categorias();
+        }, x => x.Activo, (x, activo) => admin.Guardar(x with { Activo = activo }), Categorias);
+    }
+
+    private void Productos()
+    {
+        var productos = admin.Productos();
+        var categorias = admin.Categorias();
+        Lista<Producto>("Productos", productos, "Buscar", actual =>
+        {
+            if (categorias.Length == 0) throw new ReglaException("Registra primero una categoría.");
+            var campos = new CamposProducto();
+            using var e = new FormularioEditor("Producto", campos);
+            var codigo = campos.codigo;
+            codigo.Text = actual?.Codigo ?? "";
+            var nombre = campos.nombre;
+            nombre.Text = actual?.Nombre ?? "";
+            var categoria = campos.categoria;
+            CargarOpciones(categoria, categorias.Select(c => c.Nombre), categorias.FirstOrDefault(c => c.Id == actual?.IdCategoria)?.Nombre);
+            var descripcion = campos.descripcion;
+            descripcion.Text = actual?.Descripcion ?? "";
+            var precio = campos.precio;
+            precio.Value = actual?.Precio ?? 0;
+            var minimo = campos.minimo;
+            minimo.Value = actual?.StockMinimo ?? 5;
+            var activo = actual?.Activo ?? true;
+            campos.imagen.Text = actual?.Imagen ?? "";
+            if (e.Abrir(this, () => admin.Guardar(new Producto(actual?.Id ?? 0, categorias[categoria.SelectedIndex].Id,
+                codigo.Text.Trim(), nombre.Text.Trim(), descripcion.Text.Trim(), precio.Value, 0, (int)minimo.Value, activo, campos.imagen.Text.Trim())))) Productos();
+        }, p => p.Activo, (p, activo) => admin.Guardar(p with { Activo = activo }), Productos, ImportarCsv, "Importar CSV", vista =>
+        {
+            vista.categoria.Visible = true;
+            CargarOpciones(vista.categoria, ["Todas las categorías", .. categorias.Select(c => c.Nombre)]);
+            void Filtrar() => vista.tabla.DataSource = productos.Where(p => p.Activo != vista.desactivados.Checked &&
+                (vista.categoria.SelectedIndex <= 0 || p.IdCategoria == categorias[vista.categoria.SelectedIndex - 1].Id)
+                && p.ToString().Contains(vista.entrada.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
+            vista.categoria.SelectedIndexChanged += (_, _) => Filtrar();
+            vista.entrada.TextChanged += (_, _) => Filtrar();
+            vista.desactivados.CheckedChanged += (_, _) => Filtrar();
+        });
+    }
+
+    private void Clientes()
+    {
+        Lista<Cliente>("Clientes", admin.Clientes(), "Buscar", actual =>
+        {
+            var campos = new CamposCliente();
+            using var e = new FormularioEditor("Cliente", campos);
+            var nombre = campos.nombre;
+            nombre.Text = actual?.Nombre ?? "";
+            var telefono = campos.telefono;
+            telefono.Text = actual?.Telefono ?? "";
+            var correo = campos.correo;
+            correo.Text = actual?.Correo ?? "";
+            var activo = actual?.Activo ?? true;
+            if (e.Abrir(this, () => admin.Guardar(new Cliente(actual?.Id ?? 0, nombre.Text.Trim(), telefono.Text.Trim(),
+                correo.Text.Trim(), activo)))) Clientes();
+        }, x => x.Activo, (x, activo) => admin.Guardar(x with { Activo = activo }), Clientes);
+    }
+
+    private void Inventario()
+    {
+        Encabezado("Inventario");
+        var vista = new VistaInventario();
+        vista.productos.DataSource = admin.Productos();
+        vista.historial.DataSource = admin.Movimientos();
+        vista.Registrar += (_, _) => Seguro(() =>
+        {
+            var p = Elegido<Producto>(vista.productos);
+            var campos = new CamposMovimiento();
+            using var e = new FormularioEditor($"Inventario · {p.Nombre}", campos);
+            var tipo = campos.tipo;
+            CargarOpciones(tipo, ["Entrada", "Salida", "Ajuste", "Devolución"]);
+            var cantidad = campos.cantidad;
+            cantidad.Value = 1;
+            tipo.SelectedIndexChanged += (_, _) =>
+            {
+                bool ajuste = Valor(tipo) == "Ajuste";
+                campos.etiquetaCantidad.Text = ajuste ? "Existencia final" : "Cantidad";
+                cantidad.Minimum = ajuste ? 0 : 1;
+                if (ajuste) cantidad.Value = p.Stock;
+            };
+            var motivo = campos.motivo;
+            if (e.Abrir(this, () => admin.Inventario(p.Id, Valor(tipo) == "Devolución" ? "Devolucion" : Valor(tipo), (int)cantidad.Value, motivo.Text.Trim()))) Inventario();
+        });
+        Mostrar(vista);
+    }
+
+    private void Promociones()
+    {
+        var productos = admin.Productos();
+        Lista<Promocion>("Promociones", admin.Promociones(), null, actual =>
+        {
+            if (productos.Length == 0) throw new ReglaException("Registra primero un producto.");
+            var campos = new CamposPromocion();
+            using var e = new FormularioEditor("Promoción", campos);
+            var etiqueta = campos.etiqueta;
+            etiqueta.Text = actual?.Nombre ?? "";
+            var producto = campos.producto;
+            CargarOpciones(producto, productos.Select(p => p.Codigo + " · " + p.Nombre), productos.FirstOrDefault(p => p.Id == actual?.IdProducto) is { } seleccionado ? seleccionado.Codigo + " · " + seleccionado.Nombre : null);
+            var porcentaje = campos.porcentaje;
+            porcentaje.Value = actual?.Porcentaje ?? 10;
+            var inicio = campos.inicio;
+            inicio.Value = actual is null ? FechaPanama.Local(DateTime.UtcNow) : FechaPanama.Local(actual.Inicio);
+            var fin = campos.fin;
+            fin.Value = actual is null ? FechaPanama.Hoy.AddDays(7) : FechaPanama.Local(actual.Fin);
+            var activo = actual?.Activo ?? true;
+            if (e.Abrir(this, () => admin.Guardar(new Promocion(actual?.Id ?? 0, productos[producto.SelectedIndex].Id,
+                etiqueta.Text.Trim(), porcentaje.Value, inicio.Value.AddHours(5), fin.Value.AddHours(5), activo)))) Promociones();
+        }, x => x.Activo, (x, activo) => admin.Guardar(x with { Activo = activo }), Promociones);
+    }
+
+    private void Configuracion()
+    {
+        Encabezado("Configuración");
+        var vista = new VistaConfiguracion();
+        vista.contacto.Text = "Contacto: " + (Environment.GetEnvironmentVariable("BURGERBITE_CONTACTO") ?? "Pendiente de configurar");
+        vista.origen.Text = admin.Demostracion ? "Origen actual: demostración local." : "Origen actual: Azure SQL.";
+        vista.cargar.Visible = admin.Demostracion;
+        vista.auditoria.Click += (_, _) => Seguro(() =>
+        {
+            var eventos = admin.Auditoria().Select(x => new { FechaPanama = FechaPanama.Local(x.Fecha), x.Operacion }).ToArray();
+            Encabezado(admin.Demostracion ? "Auditoría · Demostración local" : "Auditoría · Azure SQL");
+            Mostrar(eventos.Length == 0 ? Tema.Texto("Todavía no hay operaciones registradas.") : Tema.Tabla(eventos));
+        });
+        vista.intervalo.Text = $"Actualización de cocina: {cocina.Interval / 1000} segundos.";
+        vista.Cargar += (_, _) => Seguro(() =>
+        {
+            if (MessageBox.Show(this, "¿Agregar registros ficticios a la demostración local?", Text, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            admin.CargarDatosAcademicos();
+            MessageBox.Show(this, "Se agregaron 40 ventas históricas y un pedido demorado.", Text);
+        });
+        Mostrar(vista);
+    }
+}
