@@ -20,7 +20,7 @@
 | Estructura | SLNX, slnLaunch JSON, cinco CSProj, RESX, rutas y referencias válidos; sin namespaces ni textos comerciales C# con el nombre anterior. |
 | Compatibilidad SQL | Sin sustituciones de los identificadores heredados de Azure ni de las variables de conexión. |
 
-La publicación efectiva y la confirmación de las ramas remotas se registran después de la respuesta de GitHub. La revisión visual manual en Visual Studio y las validaciones reales de Azure continúan pendientes.
+GitHub confirmó el renombrado a `giovaar/BurdaBite`, la visibilidad privada y la publicación de `main` y `develop` sin `force push`. El historial remoto inicial quedó integrado como padre del merge `db34402`. La revisión visual manual en Visual Studio y las validaciones reales de Azure continúan pendientes.
 
 ## Sprint de finalización — 28 de noviembre de 2026
 
