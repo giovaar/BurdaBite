@@ -53,8 +53,8 @@ partial class FormularioImportacion
         importar.MinimumSize = new Size(45, 36);
         importar.FlatStyle = FlatStyle.Flat;
         importar.FlatAppearance.BorderSize = 0;
-        importar.BackColor = Color.FromArgb(255, 183, 3);
-        importar.ForeColor = Color.FromArgb(23, 23, 23);
+        importar.BackColor = Color.FromArgb(212, 175, 55);
+        importar.ForeColor = Color.FromArgb(17, 17, 17);
         importar.TextAlign = ContentAlignment.MiddleCenter;
         importar.UseVisualStyleBackColor = false;
         importar.Padding = new Padding(8, 0, 8, 0);
@@ -64,7 +64,7 @@ partial class FormularioImportacion
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         ClientSize = new Size(850, 420);
         StartPosition = FormStartPosition.CenterParent;
         Text = "Vista previa de importación";

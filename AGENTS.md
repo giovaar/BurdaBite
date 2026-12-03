@@ -2,7 +2,7 @@
 
 Mantener la dirección de dependencias descrita en README.md. Utilizar procedimientos parametrizados para Azure y mantener identificada la demostración. Las migraciones remotas, los cambios destructivos y el push requieren autorización. Nunca registrar secretos.
 
-El nombre comercial y técnico oficial es BurdaBite. El repositorio oficial privado es `https://github.com/giovaar/BurdaBite`; `main` contiene la versión estable y `develop` la integración colaborativa. Conservar temporalmente las variables `BURGERBITE_*`, la base `BurgerBite_Dev`, los procedimientos, triggers y roles SQL existentes por compatibilidad. No modificar Azure durante el renombrado.
+El nombre técnico de la solución es BurdaBite. Por autorización del propietario del 3 de diciembre de 2026, la identidad comercial mostrada en la aplicación es BURDABITES, con logo original y «Sabor que se queda». El repositorio oficial privado es `https://github.com/giovaar/BurdaBite`; `main` contiene la versión estable y `develop` la integración colaborativa. Conservar temporalmente las variables `BURGERBITE_*`, la base `BurgerBite_Dev`, los procedimientos, triggers y roles SQL existentes por compatibilidad. No modificar Azure durante el renombrado.
 
 Mantener los archivos Designer.cs de formularios y controles. Las conexiones, archivos y autenticación se inicializan únicamente durante la ejecución. Los scripts 00, 07 y 09 son exclusivos de una base SQL Server local desechable. El script 11 consulta solo metadatos. Contrastar los contratos propuestos con los objetos remotos antes de preparar una migración.
 

@@ -11,15 +11,24 @@ public sealed partial class Administracion
     private const int Iteraciones = 600_000;
     private readonly AlmacenDemo? almacen;
     private readonly AzureAdministracion? azure;
+    private readonly AlmacenConfiguracion ajustes;
     private int usuarioAzure;
     public bool Demostracion => azure is null;
     private bool sesion;
     private int intentos;
     private DateTime bloqueoHasta;
 
-    internal Administracion(AlmacenDemo almacen) => this.almacen = almacen;
+    internal Administracion(AlmacenDemo almacen, AlmacenConfiguracion ajustes)
+    {
+        this.almacen = almacen;
+        this.ajustes = ajustes;
+    }
 
-    internal Administracion(AzureAdministracion azure) => this.azure = azure;
+    internal Administracion(AzureAdministracion azure, AlmacenConfiguracion ajustes)
+    {
+        this.azure = azure;
+        this.ajustes = ajustes;
+    }
 
     public bool RequiereConfiguracion() => azure is null && almacen!.Leer().Credencial is null;
 
@@ -144,7 +153,7 @@ public sealed partial class Administracion
     public Categoria[] Categorias() => Leer(d => d.Categorias.ToArray());
     public Producto[] Productos() => Leer(d => d.Productos.ToArray());
     public Cliente[] Clientes() => Leer(d => d.Clientes.ToArray());
-    public Pedido[] Pedidos() => Leer(d => d.Pedidos.OrderByDescending(p => p.Fecha).ToArray());
+    public Pedido[] Pedidos() => Leer(d => d.Pedidos.Select(DatosEntrega.Recuperar).OrderByDescending(p => p.Fecha).ToArray());
     public Promocion[] Promociones() => Leer(d => d.Promociones.ToArray());
     public Movimiento[] Movimientos() => Leer(d => d.Movimientos.OrderByDescending(m => m.Fecha).ToArray());
 

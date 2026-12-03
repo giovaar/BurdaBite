@@ -77,8 +77,8 @@ partial class VistaDashboard
         irPedidos.MinimumSize = new Size(45, 36);
         irPedidos.FlatStyle = FlatStyle.Flat;
         irPedidos.FlatAppearance.BorderSize = 0;
-        irPedidos.BackColor = Color.FromArgb(255, 183, 3);
-        irPedidos.ForeColor = Color.FromArgb(23, 23, 23);
+        irPedidos.BackColor = Color.FromArgb(212, 175, 55);
+        irPedidos.ForeColor = Color.FromArgb(17, 17, 17);
         irPedidos.TextAlign = ContentAlignment.MiddleCenter;
         irPedidos.UseVisualStyleBackColor = false;
         irPedidos.Padding = new Padding(8, 0, 8, 0);
@@ -92,8 +92,8 @@ partial class VistaDashboard
         irCocina.MinimumSize = new Size(45, 36);
         irCocina.FlatStyle = FlatStyle.Flat;
         irCocina.FlatAppearance.BorderSize = 0;
-        irCocina.BackColor = Color.FromArgb(255, 183, 3);
-        irCocina.ForeColor = Color.FromArgb(23, 23, 23);
+        irCocina.BackColor = Color.FromArgb(212, 175, 55);
+        irCocina.ForeColor = Color.FromArgb(17, 17, 17);
         irCocina.TextAlign = ContentAlignment.MiddleCenter;
         irCocina.UseVisualStyleBackColor = false;
         irCocina.Padding = new Padding(8, 0, 8, 0);
@@ -107,8 +107,8 @@ partial class VistaDashboard
         irInventario.MinimumSize = new Size(45, 36);
         irInventario.FlatStyle = FlatStyle.Flat;
         irInventario.FlatAppearance.BorderSize = 0;
-        irInventario.BackColor = Color.FromArgb(255, 183, 3);
-        irInventario.ForeColor = Color.FromArgb(23, 23, 23);
+        irInventario.BackColor = Color.FromArgb(212, 175, 55);
+        irInventario.ForeColor = Color.FromArgb(17, 17, 17);
         irInventario.TextAlign = ContentAlignment.MiddleCenter;
         irInventario.UseVisualStyleBackColor = false;
         irInventario.Padding = new Padding(8, 0, 8, 0);
@@ -152,7 +152,7 @@ partial class VistaDashboard
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(930, 550);
         Name = "VistaDashboard";
         Controls.Add(panel);

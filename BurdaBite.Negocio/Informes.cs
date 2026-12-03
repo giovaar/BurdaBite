@@ -71,8 +71,11 @@ public sealed partial class Administracion
             CalcularAlertasStock(d), CalcularMetas(d), desglose);
     });
 
-    public Pedido[] Demorados() => Leer(d => d.Pedidos.Where(p => Activo(p) && DateTime.UtcNow - p.Fecha >= TimeSpan.FromMinutes(30))
-        .OrderBy(p => p.Fecha).ToArray());
+    public Pedido[] Demorados() => Leer(d =>
+    {
+        var limite = TimeSpan.FromMinutes(ajustes.Leer().DemoraMinutos);
+        return d.Pedidos.Where(p => Activo(p) && DateTime.UtcNow - p.Fecha >= limite).OrderBy(p => p.Fecha).ToArray();
+    });
 
     public static bool Activo(Pedido p) => p.Estado is not ("Entregado" or "Cancelado");
 

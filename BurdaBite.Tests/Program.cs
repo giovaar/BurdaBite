@@ -83,7 +83,7 @@ try
 
     await Caso("Cancelación, devolución y alertas", async () =>
     {
-        var p = await tienda.Pedir(Guid.NewGuid(), "Delivery", "", [new(2, 2)]);
+        var p = await tienda.Pedir(Guid.NewGuid(), "Delivery", "", [new(2, 2)], new("", "60000000", "Dirección ficticia de prueba"));
         admin.RegistrarPago(p.Id, "Efectivo", p.Total, "");
         admin.EstadoPedido(p.Id, "Pendiente", "Cancelado", "Prueba de devolución");
         Afirmar(admin.Pedidos().Single(x => x.Id == p.Id).Pagos.Single().Estado == "Anulado");
@@ -249,6 +249,234 @@ try
             Environment.SetEnvironmentVariable(privado, previoPrivado);
         }
     });
+    await Caso("Retirar, agotar, reactivar y reponer conserva los pedidos", async () =>
+    {
+        var local = new Tienda(Path.Combine(carpeta, "productos-demo.json"));
+        var acceso = local.AbrirAdministracion();
+        acceso.Inicializar("Equipo", "Prueba local exclusiva 2026");
+        acceso.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        var venta = await local.Pedir(Guid.NewGuid(), "Local", "", [new(1, 2)]);
+        var producto = acceso.Productos().Single(p => p.Id == 1);
+        acceso.Guardar(producto with { Activo = false });
+        Afirmar(acceso.Productos().Length == 7 && acceso.Productos().Single(p => p.Id == 1).Stock == 18);
+        Afirmar((await local.Catalogo()).All(a => a.Producto.Id != 1));
+        Afirmar(acceso.Pedidos().Single().Lineas.Single() == venta.Lineas.Single());
+        acceso.Inventario(1, "Ajuste", 0, "Agotar para probar reposición");
+        acceso.Guardar(acceso.Productos().Single(p => p.Id == 1) with { Activo = true });
+        Afirmar((await local.Catalogo()).All(a => a.Producto.Id != 1));
+        Afirmar(acceso.Productos().Any(p => p.Id == 1 && p.Activo && p.Stock == 0));
+        await RechazaAsync(() => local.Pedir(Guid.NewGuid(), "Local", "", [new(1, 1)]));
+        acceso.Inventario(1, "Entrada", 5, "Reposición de producto agotado");
+        Afirmar((await local.Catalogo()).Single(a => a.Producto.Id == 1).Producto.Stock == 5);
+        await local.Pedir(Guid.NewGuid(), "Local", "", [new(1, 1)]);
+        Afirmar(acceso.Productos().Single(p => p.Id == 1).Stock == 4 && acceso.Pedidos().Length == 2);
+        await local.Pedir(Guid.NewGuid(), "Local", "", [new(1, 4)]);
+        Afirmar((await local.Catalogo()).All(a => a.Producto.Id != 1));
+        foreach (var disponible in acceso.Productos().Where(p => p.Stock > 0))
+            acceso.Inventario(disponible.Id, "Ajuste", 0, "Comprobar menú sin existencias");
+        Afirmar((await local.Catalogo()).Count == 0 && acceso.Productos().Length == 7);
+    });
+
+    await Caso("Diez clientes con veinte pedidos, pagos e inventario coherentes", () =>
+    {
+        var acceso = new Tienda(Path.Combine(carpeta, "clientes-demo.json")).AbrirAdministracion();
+        Rechaza(acceso.CargarClientesYPedidos);
+        acceso.Inicializar("Equipo", "Prueba local exclusiva 2026");
+        acceso.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        acceso.Guardar(new Cliente(0, "Nestor Martinez", "", ""));
+        acceso.CargarClientesYPedidos();
+        var clientes = acceso.Clientes();
+        var pedidos = acceso.Pedidos();
+        Afirmar(clientes.Length == 10 && pedidos.Length == 20);
+        foreach (string nombre in new[] { "Nestor Martinez", "Giovanny Arpaia", "David Delgado", "Luis Chung" })
+            Afirmar(clientes.Count(c => c.Nombre == nombre) == 1);
+        Afirmar(clientes.All(c => pedidos.Count(p => p.IdCliente == c.Id && p.Cliente == c.Nombre) == 2));
+        Afirmar(pedidos.All(p => p.Lineas.Length >= 2 && p.Subtotal == p.Lineas.Sum(l => l.Subtotal)
+            && p.Descuento == p.Lineas.Sum(l => l.Descuento) && p.Pagos.Sum(x => x.Monto) <= p.Total));
+        Afirmar(pedidos.All(p => p.Token.Length == 64) && pedidos.Select(p => p.Token).Distinct().Count() == 20);
+        Afirmar(pedidos.Select(p => FechaPanama.Local(p.Fecha).Date).Distinct().Count() == 20);
+        foreach (string estado in new[] { "Pendiente", "Confirmado", "Anulado" })
+            Afirmar(pedidos.SelectMany(p => p.Pagos).Any(p => p.Estado == estado));
+        foreach (var producto in acceso.Productos())
+        {
+            int vendido = pedidos.Where(p => p.Estado != "Cancelado").SelectMany(p => p.Lineas)
+                .Where(l => l.IdProducto == producto.Id).Sum(l => l.Cantidad);
+            Afirmar(producto.Stock == 120 - vendido);
+        }
+        var antes = File.ReadAllText(Path.Combine(carpeta, "clientes-demo.json"));
+        Rechaza(acceso.CargarClientesYPedidos, "ya se cargaron");
+        Afirmar(antes == File.ReadAllText(Path.Combine(carpeta, "clientes-demo.json")));
+        var nueva = new Tienda(Path.Combine(carpeta, "clientes-demo.json")).AbrirAdministracion();
+        nueva.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        Rechaza(nueva.CargarClientesYPedidos);
+        Afirmar(nueva.Pedidos().All(p => clientes.Any(c => c.Id == p.IdCliente && c.Nombre == p.Cliente)));
+        return Task.CompletedTask;
+    });
+
+    await Caso("Unidades por producto excluyen cancelados y conservan ventas de retirados", () =>
+    {
+        var acceso = new Tienda(Path.Combine(carpeta, "clientes-demo.json")).AbrirAdministracion();
+        acceso.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        var hoy = FechaPanama.Hoy;
+        var pedidos = acceso.Pedidos().Where(p => p.Estado != "Cancelado").ToArray();
+        var producto = acceso.Productos()[0];
+        acceso.Guardar(producto with { Activo = false });
+        var ventas = acceso.Ventas(hoy.AddDays(-30), hoy, "Producto");
+        Afirmar(ventas.Sum(v => v.Unidades) == pedidos.SelectMany(p => p.Lineas).Sum(l => l.Cantidad));
+        Afirmar(ventas.Sum(v => v.Neto) == pedidos.Sum(p => p.Total));
+        Afirmar(ventas.Single(v => v.Grupo == producto.Nombre).Unidades == pedidos.SelectMany(p => p.Lineas)
+            .Where(l => l.IdProducto == producto.Id).Sum(l => l.Cantidad));
+        Afirmar(acceso.Ventas(hoy.AddDays(1), hoy.AddDays(2), "Producto").Length == 0);
+        return Task.CompletedTask;
+    });
+
+    await Caso("Factura conserva cliente, detalle, descuentos, total y datos históricos", () =>
+    {
+        var acceso = new Tienda(Path.Combine(carpeta, "clientes-demo.json")).AbrirAdministracion();
+        acceso.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        var p = acceso.Pedidos().First(p => p.Descuento > 0);
+        string texto = string.Join("\n", Facturacion.Lineas(p, true, "Contacto de prueba"));
+        Afirmar(texto.Contains("Demostración local") && texto.Contains($"Pedido #{p.Id}")
+            && texto.Contains(p.Cliente) && texto.Contains($"Total ${p.Total:F2}") && texto.Contains($"Descuentos ${p.Descuento:F2}"));
+        Afirmar(p.Lineas.All(l => texto.Contains($"{l.Cantidad} × {l.Producto}") && texto.Contains($"${l.Precio:F2} c/u")));
+        var anterior = p with { IdCliente = null, Cliente = "", DescuentoPorLineaDisponible = false, Pagos = [] };
+        string historico = string.Join("\n", Facturacion.Lineas(anterior, false, ""));
+        Afirmar(historico.Contains("Consumidor final") && historico.Contains("Descuento histórico") && historico.Contains("Sin pagos registrados"));
+        string json = System.Text.Json.JsonSerializer.Serialize(anterior);
+        var objeto = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        objeto.Remove("IdCliente");
+        objeto.Remove("Cliente");
+        var recuperado = System.Text.Json.JsonSerializer.Deserialize<Pedido>(objeto.ToJsonString())!;
+        Afirmar(recuperado.IdCliente is null && recuperado.Cliente == "" && recuperado.Total == anterior.Total);
+        return Task.CompletedTask;
+    });
+
+    await Caso("Configuración requiere sesión, persiste y modifica las alertas", () =>
+    {
+        var local = new Tienda(Path.Combine(carpeta, "clientes-demo.json"));
+        var acceso = local.AbrirAdministracion();
+        Rechaza(() => acceso.Configuracion());
+        Rechaza(() => acceso.GuardarConfiguracion(new("No autorizado")));
+        acceso.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        var anterior = acceso.Configuracion();
+        try
+        {
+            Rechaza(() => acceso.GuardarConfiguracion(new("", 4, 30)));
+            Rechaza(() => acceso.GuardarConfiguracion(new("", 15, 241)));
+            acceso.GuardarConfiguracion(new("Contacto ficticio de prueba", 20, 60));
+            Afirmar(new Tienda(Path.Combine(carpeta, "otra-instancia.json")).Configuracion() == new ConfiguracionRestaurante("Contacto ficticio de prueba", 20, 60));
+            var historico = tienda.AbrirAdministracion();
+            historico.Iniciar("Equipo", "Prueba local exclusiva 2026");
+            Afirmar(historico.Demorados().All(p => p.Observaciones != "Pedido académico demorado"));
+            acceso.GuardarConfiguracion(new("Contacto ficticio de prueba", 20, 5));
+            Afirmar(historico.Demorados().Any(p => p.Observaciones == "Pedido académico demorado"));
+        }
+        finally { acceso.GuardarConfiguracion(anterior); }
+        return Task.CompletedTask;
+    });
+
+    await Caso("Cliente opcional y Delivery completo sin duplicar en reintentos", async () =>
+    {
+        var local = new Tienda(Path.Combine(carpeta, "entregas-demo.json"));
+        var acceso = local.AbrirAdministracion();
+        acceso.Inicializar("Equipo", "Prueba local exclusiva 2026");
+        acceso.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        await RechazaAsync(() => local.Pedir(Guid.NewGuid(), "Delivery", "", [new(1, 1)]));
+        await RechazaAsync(() => local.Pedir(Guid.NewGuid(), "Delivery", "", [new(1, 1)], new("Cliente de prueba", "123", "Dirección ficticia")));
+        Afirmar(acceso.Productos().Single(p => p.Id == 1).Stock == 20 && acceso.Clientes().Length == 0);
+        acceso.Guardar(new Cliente(0, "Cliente de prueba", "", ""));
+        Guid solicitudCliente = Guid.NewGuid();
+        var datos = new DatosClientePedido("Cliente de prueba", "60000000", "Dirección ficticia de prueba");
+        var p = await local.Pedir(solicitudCliente, "Delivery", "Sin salsa", [new(1, 1)], datos);
+        var repetido = await local.Pedir(solicitudCliente, "Delivery", "Otras notas", [new(2, 1)], new("Otra persona", "61111111", "Otra dirección ficticia"));
+        Afirmar(p.Id == repetido.Id && repetido.Cliente == datos.Nombre && repetido.Direccion == datos.Direccion);
+        Afirmar(acceso.Clientes().Length == 1 && p.IdCliente == acceso.Clientes().Single().Id);
+        Afirmar(acceso.Clientes().Single().Telefono == datos.Telefono);
+        var siguiente = await local.Pedir(Guid.NewGuid(), "Local", "", [new(1, 1)], datos);
+        Afirmar(siguiente.IdCliente == p.IdCliente && siguiente.Direccion == "" && acceso.Clientes().Length == 1);
+        var consumidor = await local.Pedir(Guid.NewGuid(), "Para llevar", "", [new(2, 1)]);
+        Afirmar(consumidor.IdCliente is null && consumidor.Cliente == "");
+        var persistido = new Tienda(Path.Combine(carpeta, "entregas-demo.json")).AbrirAdministracion();
+        persistido.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        var entrega = persistido.Pedidos().Single(x => x.Id == p.Id);
+        Afirmar(entrega.Direccion == datos.Direccion && entrega.Telefono == datos.Telefono);
+        var factura = string.Join("\n", Facturacion.Lineas(entrega, true, ""));
+        Afirmar(factura.Contains(datos.Direccion) && factura.Contains(datos.Telefono));
+    });
+
+    await Caso("Datos de entrega conservan el contrato de observaciones y sus límites", () =>
+    {
+        var datos = DatosEntrega.Validar(new("Cliente de prueba", "60000000", "Dirección ficticia"), "Delivery");
+        string notas = DatosEntrega.ParaObservaciones("Sin salsa\nLlamar al llegar", datos);
+        var p = pedido! with { Observaciones = notas, Cliente = "", Telefono = "", Direccion = "" };
+        var recuperado = DatosEntrega.Recuperar(p);
+        Afirmar(recuperado.Cliente == datos.Nombre && recuperado.Telefono == datos.Telefono && recuperado.Direccion == datos.Direccion
+            && recuperado.Observaciones == "Sin salsa\nLlamar al llegar");
+        Rechaza(() => DatosEntrega.ParaObservaciones(new string('x', 500), datos), "demasiado largos");
+        Rechaza(() => DatosEntrega.Validar(new("Nombre\nOtra línea"), "Local"));
+        Afirmar(DatosEntrega.Recuperar(p with { Observaciones = "Texto anterior" }).Observaciones == "Texto anterior");
+        return Task.CompletedTask;
+    });
+
+    await Caso("Menú presenta platos y combos antes que bebidas y adicionales", async () =>
+    {
+        var menu = await new Tienda(Path.Combine(carpeta, "menu-orden.json")).Catalogo();
+        Afirmar(menu[0].Categoria == "Hamburguesas");
+        int combo = menu.FindIndex(a => a.Categoria == "Combos");
+        int bebida = menu.FindIndex(a => a.Categoria == "Bebidas");
+        int adicional = menu.FindIndex(a => a.Categoria == "Adicionales");
+        Afirmar(combo >= 0 && combo < bebida && bebida < adicional);
+    });
+
+    await Caso("Catálogo real conserva historial, crea respaldo y no repone stock al reiniciar", async () =>
+    {
+        string archivo = Path.Combine(carpeta, "catalogo-real.json");
+        var local = new Tienda(archivo);
+        var acceso = local.AbrirAdministracion();
+        acceso.Inicializar("Equipo", "Prueba local exclusiva 2026");
+        acceso.Iniciar("Equipo", "Prueba local exclusiva 2026");
+        var anterior = await local.Pedir(Guid.NewGuid(), "Local", "Pedido anterior al catálogo", [new(1, 1)]);
+        var ajustesPrevios = acceso.Configuracion();
+        try
+        {
+            acceso.GuardarConfiguracion(new("Contacto anterior de prueba", 20, 45));
+            string antes = File.ReadAllText(archivo);
+            local.AplicarCatalogoAutorizado();
+            var reales = acceso.Productos().Where(p => p.Codigo.StartsWith("BURDA-")).ToArray();
+            Afirmar(reales.Length == 40 && reales.All(p => p.Stock == 20));
+            Afirmar(acceso.Productos().Length == 47 && acceso.Productos().Where(p => p.Codigo.StartsWith("DEMO-")).All(p => !p.Activo));
+            Afirmar((await local.Catalogo()).Count == 40);
+            var conservado = acceso.Pedidos().Single();
+            Afirmar(conservado.Total == anterior.Total && conservado.Lineas.Single() == anterior.Lineas.Single());
+            var respaldos = Directory.GetFiles(carpeta, "catalogo-real.json.antes-catalogo-burda-*.bak");
+            Afirmar(respaldos.Length == 1 && File.ReadAllText(respaldos[0]) == antes);
+            Afirmar(acceso.Configuracion() == new ConfiguracionRestaurante(CatalogoBurda.Perfil.Contacto, 20, 45));
+            var producto = reales.Single(p => p.Nombre == "BurdaBurger");
+            await local.Pedir(Guid.NewGuid(), "Para llevar", "", [new(producto.Id, 1)]);
+            acceso.GuardarConfiguracion(new("Contacto editado después", 20, 45));
+            var otra = new Tienda(archivo);
+            otra.AplicarCatalogoAutorizado();
+            Afirmar(acceso.Productos().Single(p => p.Id == producto.Id).Stock == 19);
+            Afirmar(Directory.GetFiles(carpeta, "catalogo-real.json.antes-catalogo-burda-*.bak").Length == 1);
+            Afirmar(acceso.Configuracion().Contacto == "Contacto editado después");
+            Afirmar(acceso.Movimientos().Count(m => m.Motivo.Contains("Stock ficticio autorizado")) == 40);
+            Rechaza(() => new Tienda(archivo, "Server=localhost;Database=Otra").AplicarCatalogoAutorizado());
+        }
+        finally { acceso.GuardarConfiguracion(ajustesPrevios); }
+    });
+
+    await Caso("Perfil y precios comerciales coinciden con los datos autorizados", () =>
+    {
+        Afirmar(CatalogoBurda.Perfil.Nombre == "BURDABITES" && CatalogoBurda.Perfil.Telefono == "67971179");
+        Afirmar(CatalogoBurda.Perfil.Horario == "Todos los días de 6:30 p. m. a 11:30 p. m.");
+        Afirmar(CatalogoBurda.Productos.Count == 40 && CatalogoBurda.Productos.Count(p => p.Imagen.Length > 0) == 10);
+        Afirmar(CatalogoBurda.Productos.Single(p => p.Nombre == "BurdaBurger").Precio == 10m);
+        Afirmar(CatalogoBurda.Productos.Single(p => p.Nombre == "BurDog").Precio == 3.50m);
+        Afirmar(CatalogoBurda.Productos.Single(p => p.Nombre == "Burda Crew").Precio == 27m);
+        Afirmar(CatalogoBurda.Productos.All(p => p.Descripcion.Length <= 500 && p.Precio > 0));
+        return Task.CompletedTask;
+    });
+
     Console.WriteLine($"{aprobadas} pruebas aprobadas.");
 }
 finally

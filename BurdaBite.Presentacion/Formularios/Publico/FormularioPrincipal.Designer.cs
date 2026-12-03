@@ -53,6 +53,7 @@ partial class FormularioPrincipal
         botonAdministrar = new Button();
         botonReconectar = new Button();
         inicio = new FlowLayoutPanel();
+        portada = new TableLayoutPanel();
         vistaMenu = new VistaMenu();
         vistaCarrito = new VistaCarrito();
         vistaSeguimiento = new VistaSeguimiento();
@@ -88,7 +89,7 @@ partial class FormularioPrincipal
         barra.Dock = DockStyle.Top;
         barra.Height = 64;
         barra.Padding = new Padding(16, 10, 8, 6);
-        barra.BackColor = Color.FromArgb(23, 23, 23);
+        barra.BackColor = Color.FromArgb(17, 17, 17);
         barra.AutoScroll = true;
         barra.Controls.Add(botonInicio);
         barra.Controls.Add(botonMenu);
@@ -98,24 +99,24 @@ partial class FormularioPrincipal
         barra.Controls.Add(botonReconectar);
         
         estado.Name = "estado";
-        estado.Text = "BurdaBite";
+        estado.Text = "BURDABITES";
         estado.AutoSize = false;
         estado.Dock = DockStyle.Bottom;
         estado.Height = 30;
         estado.Padding = new Padding(12, 5, 0, 0);
-        estado.BackColor = Color.FromArgb(23, 23, 23);
+        estado.BackColor = Color.FromArgb(17, 17, 17);
         estado.ForeColor = Color.White;
         
         botonInicio.Name = "botonInicio";
-        botonInicio.Text = "BurdaBite";
+        botonInicio.Text = "BURDABITES";
         botonInicio.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         botonInicio.AutoSize = true;
         botonInicio.Size = new Size(125, 36);
         botonInicio.MinimumSize = new Size(45, 40);
         botonInicio.FlatStyle = FlatStyle.Flat;
         botonInicio.FlatAppearance.BorderSize = 0;
-        botonInicio.BackColor = Color.FromArgb(255, 183, 3);
-        botonInicio.ForeColor = Color.FromArgb(23, 23, 23);
+        botonInicio.BackColor = Color.FromArgb(212, 175, 55);
+        botonInicio.ForeColor = Color.FromArgb(17, 17, 17);
         botonInicio.TextAlign = ContentAlignment.MiddleCenter;
         botonInicio.UseVisualStyleBackColor = false;
         botonInicio.Padding = new Padding(8, 0, 8, 0);
@@ -129,8 +130,8 @@ partial class FormularioPrincipal
         botonMenu.MinimumSize = new Size(45, 40);
         botonMenu.FlatStyle = FlatStyle.Flat;
         botonMenu.FlatAppearance.BorderSize = 0;
-        botonMenu.BackColor = Color.FromArgb(255, 183, 3);
-        botonMenu.ForeColor = Color.FromArgb(23, 23, 23);
+        botonMenu.BackColor = Color.FromArgb(212, 175, 55);
+        botonMenu.ForeColor = Color.FromArgb(17, 17, 17);
         botonMenu.TextAlign = ContentAlignment.MiddleCenter;
         botonMenu.UseVisualStyleBackColor = false;
         botonMenu.Padding = new Padding(8, 0, 8, 0);
@@ -144,8 +145,8 @@ partial class FormularioPrincipal
         botonCarrito.MinimumSize = new Size(45, 40);
         botonCarrito.FlatStyle = FlatStyle.Flat;
         botonCarrito.FlatAppearance.BorderSize = 0;
-        botonCarrito.BackColor = Color.FromArgb(255, 183, 3);
-        botonCarrito.ForeColor = Color.FromArgb(23, 23, 23);
+        botonCarrito.BackColor = Color.FromArgb(212, 175, 55);
+        botonCarrito.ForeColor = Color.FromArgb(17, 17, 17);
         botonCarrito.TextAlign = ContentAlignment.MiddleCenter;
         botonCarrito.UseVisualStyleBackColor = false;
         botonCarrito.Padding = new Padding(8, 0, 8, 0);
@@ -159,8 +160,8 @@ partial class FormularioPrincipal
         botonSeguimiento.MinimumSize = new Size(45, 40);
         botonSeguimiento.FlatStyle = FlatStyle.Flat;
         botonSeguimiento.FlatAppearance.BorderSize = 0;
-        botonSeguimiento.BackColor = Color.FromArgb(255, 183, 3);
-        botonSeguimiento.ForeColor = Color.FromArgb(23, 23, 23);
+        botonSeguimiento.BackColor = Color.FromArgb(212, 175, 55);
+        botonSeguimiento.ForeColor = Color.FromArgb(17, 17, 17);
         botonSeguimiento.TextAlign = ContentAlignment.MiddleCenter;
         botonSeguimiento.UseVisualStyleBackColor = false;
         botonSeguimiento.Padding = new Padding(8, 0, 8, 0);
@@ -174,8 +175,8 @@ partial class FormularioPrincipal
         botonAdministrar.MinimumSize = new Size(45, 40);
         botonAdministrar.FlatStyle = FlatStyle.Flat;
         botonAdministrar.FlatAppearance.BorderSize = 0;
-        botonAdministrar.BackColor = Color.FromArgb(255, 183, 3);
-        botonAdministrar.ForeColor = Color.FromArgb(23, 23, 23);
+        botonAdministrar.BackColor = Color.FromArgb(212, 175, 55);
+        botonAdministrar.ForeColor = Color.FromArgb(17, 17, 17);
         botonAdministrar.TextAlign = ContentAlignment.MiddleCenter;
         botonAdministrar.UseVisualStyleBackColor = false;
         botonAdministrar.Padding = new Padding(8, 0, 8, 0);
@@ -189,15 +190,14 @@ partial class FormularioPrincipal
         botonReconectar.MinimumSize = new Size(45, 40);
         botonReconectar.FlatStyle = FlatStyle.Flat;
         botonReconectar.FlatAppearance.BorderSize = 0;
-        botonReconectar.BackColor = Color.FromArgb(255, 183, 3);
-        botonReconectar.ForeColor = Color.FromArgb(23, 23, 23);
+        botonReconectar.BackColor = Color.FromArgb(212, 175, 55);
+        botonReconectar.ForeColor = Color.FromArgb(17, 17, 17);
         botonReconectar.TextAlign = ContentAlignment.MiddleCenter;
         botonReconectar.UseVisualStyleBackColor = false;
         botonReconectar.Padding = new Padding(8, 0, 8, 0);
         botonReconectar.Cursor = Cursors.Hand;
         botonReconectar.Click += AlReconectar;
         
-        portada = new TableLayoutPanel();
         artePortada = new Panel();
         portada.Name = "portada";
         portada.Dock = DockStyle.Fill;
@@ -209,8 +209,8 @@ partial class FormularioPrincipal
         portada.Padding = new Padding(16);
         artePortada.Name = "artePortada";
         artePortada.Dock = DockStyle.Fill;
-        artePortada.BackColor = Color.FromArgb(23, 23, 23);
-        artePortada.AccessibleName = "Ilustración y logotipo provisional de BurdaBite";
+        artePortada.BackColor = Color.FromArgb(17, 17, 17);
+        artePortada.AccessibleName = "Logotipo original de BURDABITES y código QR de redes";
         artePortada.Paint += AlPintarPortada;
 
         inicio.Name = "inicio";
@@ -260,18 +260,18 @@ partial class FormularioPrincipal
         vistaSeguimiento.Visible = false;
         
         tituloInicio.Name = "tituloInicio";
-        tituloInicio.Text = "BurdaBite";
+        tituloInicio.Text = "BURDABITES";
         tituloInicio.AutoSize = true;
-        tituloInicio.Font = new Font("Segoe UI", 38F, FontStyle.Bold);
-        tituloInicio.ForeColor = Color.FromArgb(23, 23, 23);
+        tituloInicio.Font = new Font("Segoe UI", 30F, FontStyle.Bold);
+        tituloInicio.ForeColor = Color.FromArgb(17, 17, 17);
         tituloInicio.Margin = new Padding(0, 0, 0, 2);
         
         subtitulo.Name = "subtitulo";
-        subtitulo.Text = "Sabor venezolano, a tu ritmo";
+        subtitulo.Text = "Sabor que se queda.";
         subtitulo.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
         subtitulo.AutoSize = true;
         subtitulo.MaximumSize = new Size(410, 0);
-        subtitulo.ForeColor = Color.FromArgb(23, 23, 23);
+        subtitulo.ForeColor = Color.FromArgb(17, 17, 17);
         
         consultarMenu.Name = "consultarMenu";
         consultarMenu.Text = "Consultar menú";
@@ -280,8 +280,8 @@ partial class FormularioPrincipal
         consultarMenu.MinimumSize = new Size(45, 40);
         consultarMenu.FlatStyle = FlatStyle.Flat;
         consultarMenu.FlatAppearance.BorderSize = 0;
-        consultarMenu.BackColor = Color.FromArgb(255, 183, 3);
-        consultarMenu.ForeColor = Color.FromArgb(23, 23, 23);
+        consultarMenu.BackColor = Color.FromArgb(212, 175, 55);
+        consultarMenu.ForeColor = Color.FromArgb(17, 17, 17);
         consultarMenu.TextAlign = ContentAlignment.MiddleCenter;
         consultarMenu.UseVisualStyleBackColor = false;
         consultarMenu.Padding = new Padding(8, 0, 8, 0);
@@ -296,8 +296,8 @@ partial class FormularioPrincipal
         realizarPedido.MinimumSize = new Size(45, 40);
         realizarPedido.FlatStyle = FlatStyle.Flat;
         realizarPedido.FlatAppearance.BorderSize = 0;
-        realizarPedido.BackColor = Color.FromArgb(255, 183, 3);
-        realizarPedido.ForeColor = Color.FromArgb(23, 23, 23);
+        realizarPedido.BackColor = Color.FromArgb(212, 175, 55);
+        realizarPedido.ForeColor = Color.FromArgb(17, 17, 17);
         realizarPedido.TextAlign = ContentAlignment.MiddleCenter;
         realizarPedido.UseVisualStyleBackColor = false;
         realizarPedido.Padding = new Padding(8, 0, 8, 0);
@@ -321,7 +321,7 @@ partial class FormularioPrincipal
         autores.MaximumSize = new Size(400, 0);
         
         identidad.Name = "identidad";
-        identidad.Text = "Identidad tipográfica provisional";
+        identidad.Text = "@burdabites · Escanea el QR para nuestras redes";
         identidad.AutoSize = true;
         identidad.ForeColor = Color.FromArgb(75, 85, 99);
         identidad.Margin = new Padding(3, 10, 3, 3);
@@ -337,10 +337,10 @@ partial class FormularioPrincipal
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         ClientSize = new Size(1120, 620);
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "BurdaBite";
+        Text = "BURDABITES";
         MinimumSize = new Size(780, 480);
         Name = "FormularioPrincipal";
         Controls.Add(contenido);

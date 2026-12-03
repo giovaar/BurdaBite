@@ -1,5 +1,55 @@
 # Progreso de BurdaBite
 
+## Confirmación de horario nocturno — 3 de diciembre de 2026
+
+El propietario confirmó **todos los días de 6:30 p. m. a 11:30 p. m.** (18:30–23:30, America/Panama). Se sincronizaron el perfil incluido, la información compartida y el archivo privado del negocio. El inicio local corrige únicamente el horario anterior del contacto guardado, sin recargar el catálogo ni cambiar las existencias o los demás ajustes.
+
+## Identidad y catálogo autorizados de BURDABITES — 3 de diciembre de 2026
+
+- Aprobados por el propietario los cuatro bloques de identidad, catálogo, fotografías y ubicación/redes, con stock ficticio de 20 unidades por producto. Se incluyeron 40 productos y sus precios/descripciones del A3, diez fotos originales, logo original y QR. Las fotos conservan sus bytes originales. La interfaz comercial usa BURDABITES, «Sabor que se queda» y la paleta del menú aprobado; el nombre técnico de la solución se conserva.
+- La carga local es atómica e idempotente: crea un respaldo del JSON anterior, conserva credenciales, pedidos y productos anteriores, deshabilita únicamente los genéricos DEMO/ACA y agrega las existencias ficticias mediante movimientos identificados. Reiniciar no repone unidades ni sobrescribe ajustes posteriores. No se ejecutan migraciones ni cambios de Azure.
+- El propietario confirmó 67971179 y «todos los días de 6:30 a 11:30». Se guardaron literalmente en `../informacion-local/burda-negocio.json`, en el recurso incluido del programa y en `C:/Users/nj2ju/OneDrive/Documentos/BURDABITES/docs/private/datos-negocio-confirmados-2026-12-03.json`, sin modificar BURDA HUB. El perfil de Google no se pudo contrastar mediante la consulta disponible; falta aclarar la franja a. m./p. m.
+- La aplicación ejecutada mostró teléfono, horario, ubicación, logo y catálogo/fotos reales. El QR se presenta sobre blanco para conservar el contraste de su PNG transparente. El pie distingue catálogo comercial de stock y ventas de demostración. La factura incorpora marca, eslogan y logo original; impresión física continúa pendiente.
+- Verificación: Debug y Release sin errores ni advertencias; 26 pruebas de negocio aprobadas en ambas configuraciones, incluidas conservación del respaldo e historial, carga única y existencias después de reiniciar. La verificación de interfaz conserva 6 Forms, 20 UserControls, 156 escenarios y cuatro contrastes correctos. No se hicieron commits ni push.
+
+## Cinco mejoras aprobadas y propuesta de datos reales — 3 de diciembre de 2026
+
+- El carrito separa los campos desplazables del cierre fijo con total y Confirmar pedido. Se conservan ambos visibles en los seis tamaños lógicos de la prueba de interfaz. Se revisó visualmente en una ventana de 1122 × 650.
+- Tarjetas del menú más compactas, con precio destacado y tres columnas en la ventana probada. Se priorizan platos principales y combos antes de bebidas y adicionales. Las fotografías comerciales siguen pendientes de autorización; se conserva el soporte de imágenes y el recurso de sustitución.
+- Configuración permite editar contacto, intervalo de cocina (5–300 segundos) y demora (5–240 minutos). Los ajustes de estación se guardan en `configuracion.local.json`, se aplican al temporizador y alertas y se reflejan en Inicio y facturas. Leer/guardar desde administración exige sesión. El Designer no lee ni escribe archivos.
+- Pedidos normales admiten selección de cliente local o nombre nuevo y Consumidor final. Delivery exige teléfono y dirección. La asociación, teléfono y dirección se conservan en pedido, detalle y factura. Reintentar el mismo GUID no duplica cliente, pedido ni stock.
+- En modo conectado los datos escritos del cliente viajan en las observaciones existentes y se recuperan al leer el pedido. Se conserva el contrato SQL y su límite de 500 caracteres, con validación sin truncamiento. No se enumeran clientes administrativos remotos desde el menú público. No se probó conectividad real ni se modificó Azure.
+- Se localizaron fuentes comerciales previas del mismo espacio de trabajo: catálogo A3 de 40 productos, descripciones, diez fotos, logo, eslogan «Sabor que se queda», Vía Porras, @burdabites y QR de redes. La propuesta `Documentacion/14_Propuesta_Datos_Reales.md` contiene precios y cuatro bloques de autorización. Esos datos todavía no se aplicaron al programa. Stock, teléfono, horario y datos fiscales requieren información adicional.
+- Verificación: compilaciones Debug y Release sin errores ni advertencias; 24 pruebas de negocio, filtros, reposición, reactivación, gráfico, ajustes y cierre fijo del carrito. Se mantienen 6 Forms, 20 UserControls, 156 escenarios geométricos y cuatro contrastes. La revisión gráfica no confirmó ventas ni modificó datos comerciales.
+
+## Agotados fuera del menú y revisión de uso — 3 de diciembre de 2026
+
+- El catálogo público filtra productos con stock cero tanto en demostración como en los resultados del modo conectado, sin cambiar SQL remoto. El menú y sus categorías se construyen únicamente con los productos disponibles; si no queda ninguno se muestra un mensaje explícito. Al reponer existencias reaparecen los productos activos con categoría activa.
+- Administración → Productos abre en Disponibles. Agotados y Deshabilitados se consultan por separado; Todos los productos continúa disponible. Se conservan los registros y pedidos.
+- Al ejecutar la aplicación se detectó Inicio vacío: el Designer agregaba `portada` antes de crearla. Se adelantó su inicialización y se añadió una comprobación de que pertenece al formulario. Se verificó visualmente la portada corregida.
+- Verificación: Debug y Release sin errores ni advertencias; 20 pruebas de negocio aprobadas en ambas configuraciones; comprobación de filtros, reposición, reactivación, gráfico, 6 Forms, 20 UserControls, 156 escenarios y cuatro contrastes en ambas configuraciones. El caso de reposición también verifica desaparición al agotar la última unidad, conservación administrativa y catálogo completamente vacío.
+- Revisión manual mediante la aplicación ejecutada: Inicio, menú, resumen del pedido y carrito con una limonada añadida temporalmente. No se confirmó ninguna venta. La aplicación actualizada quedó abierta en Inicio; sin cambios remotos, commits ni push.
+- Sugerencias pendientes de implementación: mantener Confirmar pedido y total visibles sin desplazar el panel del carrito; destacar el precio y compactar tarjetas; dar prioridad a platos principales y combos sobre adicionales y bebidas; permitir editar contacto y parámetros operativos desde Configuración; asociar un cliente opcional a los pedidos normales y solicitar dirección cuando se use Delivery.
+
+## Productos, ventas, factura y clientes de demostración — 3 de diciembre de 2026
+
+- Productos permite filtrar Todos, Disponibles, Agotados y Deshabilitados junto con categoría y búsqueda. Retirar del catálogo solicita confirmación, conserva el registro y los pedidos; Reactivar producto recupera su estado. Reponer existencias reutiliza el formulario de movimientos de inventario. El menú se actualiza al volver de administración.
+- Estadísticas abre un gráfico de unidades vendidas por producto, con cantidades enteras, filtro de fechas y mensaje sin ventas. Se mantienen el gráfico de ventas netas y las agrupaciones existentes; los cancelados se excluyen.
+- Pedidos → Imprimir factura conserva la vista previa nativa y agrega selección de impresora. Incluye marca, número, fecha, cliente si está asociado, detalle, descuentos, total, estado y pagos, identificado como comprobante no fiscal.
+- Configuración → Cargar 10 clientes y 20 pedidos incorpora a Nestor Martinez, Giovanny Arpaia, David Delgado, Luis Chung y seis clientes ficticios adicionales. Cada cliente tiene dos pedidos, con varios productos, fechas, cantidades, descuentos y estados de pago. Usa movimientos de inventario y un indicador persistente para evitar recargas. Es independiente del escenario académico anterior.
+- La asociación cliente/pedido se conserva en JSON local con valores opcionales compatibles con registros anteriores. No se cambiaron los contratos SQL ni se abrieron conexiones remotas. Sin commits ni push.
+
+### Verificación de esta entrega
+
+| Comprobación | Resultado |
+|---|---|
+| Compilación Debug y Release | 0 errores y 0 advertencias, SDK 10.0.401. |
+| Pruebas de negocio | 20/20 en Debug y Release: conservación de pedidos al retirar/reactivar, reposición, carga única y persistencia de clientes/pedidos, cálculo de unidades sin cancelados y contenido de factura compatible con registros anteriores. |
+| Interfaz programática | En Debug y Release: filtros combinados, reposición, reactivación y carga del gráfico comprobados; 6 Forms, 20 UserControls, 156 escenarios geométricos y cuatro combinaciones de contraste correctos. |
+| Impresión | Contenido de la factura comprobado automáticamente. La comprobación gráfica de impresión no terminó y se interrumpió; vista previa y salida a impresora/PDF requieren verificación manual en Windows. |
+
+Para probar: carga los clientes desde Configuración; usa Productos para retirar/reactivar y reponer; consulta Estadísticas → Unidades vendidas y Pedidos → Imprimir factura. Los datos de muestra solo se cargan cuando se pulsa su botón en demostración local.
+
 ## Renombrado oficial y publicación — 29 de noviembre de 2026
 
 - El nombre comercial y técnico oficial es **BurdaBite**. Se renombraron la solución, el archivo de inicio, los cinco proyectos y sus carpetas, los namespaces, las referencias, los textos de la interfaz, las pruebas, los comandos y la documentación.

@@ -29,7 +29,7 @@ partial class VistaSeguimiento
         tituloSeguimiento.Text = "Sigue tu pedido";
         tituloSeguimiento.AutoSize = true;
         tituloSeguimiento.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
-        tituloSeguimiento.ForeColor = Color.FromArgb(23, 23, 23);
+        tituloSeguimiento.ForeColor = Color.FromArgb(17, 17, 17);
         
         totalSeguimiento.Name = "totalSeguimiento";
         totalSeguimiento.Text = "";
@@ -51,8 +51,8 @@ partial class VistaSeguimiento
         consultar.MinimumSize = new Size(45, 36);
         consultar.FlatStyle = FlatStyle.Flat;
         consultar.FlatAppearance.BorderSize = 0;
-        consultar.BackColor = Color.FromArgb(255, 183, 3);
-        consultar.ForeColor = Color.FromArgb(23, 23, 23);
+        consultar.BackColor = Color.FromArgb(212, 175, 55);
+        consultar.ForeColor = Color.FromArgb(17, 17, 17);
         consultar.TextAlign = ContentAlignment.MiddleCenter;
         consultar.UseVisualStyleBackColor = false;
         consultar.Padding = new Padding(8, 0, 8, 0);
@@ -70,7 +70,7 @@ partial class VistaSeguimiento
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(1060, 600);
         Name = "VistaSeguimiento";
         panel.Controls.Add(tituloSeguimiento);

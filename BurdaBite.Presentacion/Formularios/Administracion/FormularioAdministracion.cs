@@ -8,6 +8,7 @@ public sealed partial class FormularioAdministracion : Form
 {
     private readonly Negocio.Administracion admin = null!;
     private bool refrescandoCocina;
+    private int demoraMinutos = 30;
 
     public FormularioAdministracion()
     {
@@ -20,8 +21,14 @@ public sealed partial class FormularioAdministracion : Form
     {
         this.admin = admin;
         if (!admin.Demostracion) pie.Text = "  Administración · Azure SQL";
-        cocina.Interval = int.TryParse(Environment.GetEnvironmentVariable("BURGERBITE_COCINA_SEGUNDOS"), out int segundos)
-            ? Math.Clamp(segundos, 5, 300) * 1000 : 15_000;
+        AplicarConfiguracion();
+    }
+
+    private void AplicarConfiguracion()
+    {
+        var valor = admin.Configuracion();
+        cocina.Interval = valor.ActualizacionCocinaSegundos * 1000;
+        demoraMinutos = valor.DemoraMinutos;
     }
 
     private async void AlActualizarCocina(object? sender, EventArgs e) => await RefrescarCocina();
@@ -77,7 +84,8 @@ public sealed partial class FormularioAdministracion : Form
 
     private DataGridView Lista<T>(string titulo, T[] filas, string? busqueda, Action<T?> editar,
         Func<T, bool> activo, Action<T, bool> cambiarEstado, Action recargar,
-        Action? extra = null, string? textoExtra = null, Action<VistaRegistros>? preparar = null) where T : class
+        Action? extra = null, string? textoExtra = null, Action<VistaRegistros>? preparar = null,
+        Func<T, VistaRegistros, bool>? filtro = null) where T : class
     {
         Encabezado(titulo);
         var vista = new VistaRegistros();
@@ -89,7 +97,12 @@ public sealed partial class FormularioAdministracion : Form
             var registro = Elegido<T>(tabla);
             bool activar = !activo(registro);
             string accion = activar ? "reactivar" : "desactivar";
-            if (MessageBox.Show(this, $"¿Deseas {accion} el registro seleccionado?", Text, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            string pregunta = registro is Producto producto
+                ? activar ? $"¿Reactivar «{producto.Nombre}»? Estará disponible si tiene existencias y su categoría está activa."
+                    : $"¿Retirar «{producto.Nombre}» del catálogo? Se conservarán el producto y sus pedidos. Podrás reactivarlo después."
+                : $"¿Deseas {accion} el registro seleccionado?";
+            if (MessageBox.Show(this, pregunta, Text, MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             cambiarEstado(registro, activar);
             MessageBox.Show(this, "Estado guardado.", Text);
             recargar();
@@ -102,12 +115,14 @@ public sealed partial class FormularioAdministracion : Form
         }
         vista.entrada.Visible = busqueda is not null;
         vista.entrada.PlaceholderText = busqueda ?? "";
-        void Filtrar() => tabla.DataSource = filas.Where(x => activo(x) != vista.desactivados.Checked &&
+        void Filtrar() => tabla.DataSource = filas.Where(x => (filtro?.Invoke(x, vista) ?? activo(x) != vista.desactivados.Checked) &&
             x.ToString()!.Contains(vista.entrada.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
         vista.desactivados.CheckedChanged += (_, _) => Filtrar();
         vista.entrada.TextChanged += (_, _) => Filtrar();
-        Filtrar();
         preparar?.Invoke(vista);
+        vista.categoria.SelectedIndexChanged += (_, _) => Filtrar();
+        vista.disponibilidad.SelectedIndexChanged += (_, _) => Filtrar();
+        Filtrar();
         Mostrar(vista);
         return tabla;
     }
@@ -166,15 +181,24 @@ public sealed partial class FormularioAdministracion : Form
                 codigo.Text.Trim(), nombre.Text.Trim(), descripcion.Text.Trim(), precio.Value, 0, (int)minimo.Value, activo, campos.imagen.Text.Trim())))) Productos();
         }, p => p.Activo, (p, activo) => admin.Guardar(p with { Activo = activo }), Productos, ImportarCsv, "Importar CSV", vista =>
         {
+            vista.desactivados.Visible = false;
+            vista.disponibilidad.Visible = true;
+            CargarOpciones(vista.disponibilidad, ["Todos los productos", "Disponibles", "Agotados", "Deshabilitados"], "Disponibles");
             vista.categoria.Visible = true;
             CargarOpciones(vista.categoria, ["Todas las categorías", .. categorias.Select(c => c.Nombre)]);
-            void Filtrar() => vista.tabla.DataSource = productos.Where(p => p.Activo != vista.desactivados.Checked &&
-                (vista.categoria.SelectedIndex <= 0 || p.IdCategoria == categorias[vista.categoria.SelectedIndex - 1].Id)
-                && p.ToString().Contains(vista.entrada.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
-            vista.categoria.SelectedIndexChanged += (_, _) => Filtrar();
-            vista.entrada.TextChanged += (_, _) => Filtrar();
-            vista.desactivados.CheckedChanged += (_, _) => Filtrar();
-        });
+            vista.reponer.Visible = true;
+            vista.reponer.Click += (_, _) => Seguro(() => RegistrarMovimiento(Elegido<Producto>(vista.tabla), Productos));
+            vista.tabla.SelectionChanged += (_, _) => vista.botonestado.Text =
+                vista.tabla.CurrentRow?.DataBoundItem is Producto { Activo: false } ? "Reactivar producto" : "Retirar del catálogo";
+        }, (p, vista) =>
+            (vista.categoria.SelectedIndex <= 0 || p.IdCategoria == categorias[vista.categoria.SelectedIndex - 1].Id) &&
+            (Valor(vista.disponibilidad) switch
+            {
+                "Disponibles" => p.Activo && p.Stock > 0 && categorias.Any(c => c.Id == p.IdCategoria && c.Activo),
+                "Agotados" => p.Stock == 0,
+                "Deshabilitados" => !p.Activo,
+                _ => true
+            }));
     }
 
     private void Clientes()
@@ -201,26 +225,27 @@ public sealed partial class FormularioAdministracion : Form
         var vista = new VistaInventario();
         vista.productos.DataSource = admin.Productos();
         vista.historial.DataSource = admin.Movimientos();
-        vista.Registrar += (_, _) => Seguro(() =>
-        {
-            var p = Elegido<Producto>(vista.productos);
-            var campos = new CamposMovimiento();
-            using var e = new FormularioEditor($"Inventario · {p.Nombre}", campos);
-            var tipo = campos.tipo;
-            CargarOpciones(tipo, ["Entrada", "Salida", "Ajuste", "Devolución"]);
-            var cantidad = campos.cantidad;
-            cantidad.Value = 1;
-            tipo.SelectedIndexChanged += (_, _) =>
-            {
-                bool ajuste = Valor(tipo) == "Ajuste";
-                campos.etiquetaCantidad.Text = ajuste ? "Existencia final" : "Cantidad";
-                cantidad.Minimum = ajuste ? 0 : 1;
-                if (ajuste) cantidad.Value = p.Stock;
-            };
-            var motivo = campos.motivo;
-            if (e.Abrir(this, () => admin.Inventario(p.Id, Valor(tipo) == "Devolución" ? "Devolucion" : Valor(tipo), (int)cantidad.Value, motivo.Text.Trim()))) Inventario();
-        });
+        vista.Registrar += (_, _) => Seguro(() => RegistrarMovimiento(Elegido<Producto>(vista.productos), Inventario));
         Mostrar(vista);
+    }
+
+    private void RegistrarMovimiento(Producto p, Action recargar)
+    {
+        var campos = new CamposMovimiento();
+        using var e = new FormularioEditor($"Inventario · {p.Nombre}", campos);
+        var tipo = campos.tipo;
+        CargarOpciones(tipo, ["Entrada", "Salida", "Ajuste", "Devolución"]);
+        var cantidad = campos.cantidad;
+        cantidad.Value = 1;
+        tipo.SelectedIndexChanged += (_, _) =>
+        {
+            bool ajuste = Valor(tipo) == "Ajuste";
+            campos.etiquetaCantidad.Text = ajuste ? "Existencia final" : "Cantidad";
+            cantidad.Minimum = ajuste ? 0 : 1;
+            if (ajuste) cantidad.Value = p.Stock;
+        };
+        var motivo = campos.motivo;
+        if (e.Abrir(this, () => admin.Inventario(p.Id, Valor(tipo) == "Devolución" ? "Devolucion" : Valor(tipo), (int)cantidad.Value, motivo.Text.Trim()))) recargar();
     }
 
     private void Promociones()
@@ -251,16 +276,36 @@ public sealed partial class FormularioAdministracion : Form
     {
         Encabezado("Configuración");
         var vista = new VistaConfiguracion();
-        vista.contacto.Text = "Contacto: " + (Environment.GetEnvironmentVariable("BURGERBITE_CONTACTO") ?? "Pendiente de configurar");
+        var ajustes = admin.Configuracion();
+        vista.contacto.Text = "Contacto: " + (string.IsNullOrWhiteSpace(ajustes.Contacto) ? "Pendiente de configurar" : ajustes.Contacto);
+        vista.entradaContacto.Text = ajustes.Contacto;
+        vista.actualizacion.Value = ajustes.ActualizacionCocinaSegundos;
+        vista.demora.Value = ajustes.DemoraMinutos;
+        vista.guardar.Click += (_, _) => Seguro(() =>
+        {
+            admin.GuardarConfiguracion(new(vista.entradaContacto.Text, (int)vista.actualizacion.Value, (int)vista.demora.Value));
+            AplicarConfiguracion();
+            vista.contacto.Text = "Contacto: " + admin.Configuracion().Contacto;
+            vista.intervalo.Text = $"Cocina: cada {cocina.Interval / 1000} segundos · Demora: {demoraMinutos} minutos.";
+            MessageBox.Show(this, "Configuración guardada en esta estación.", Text);
+        });
         vista.origen.Text = admin.Demostracion ? "Origen actual: demostración local." : "Origen actual: Azure SQL.";
         vista.cargar.Visible = admin.Demostracion;
+        vista.cargarClientes.Visible = admin.Demostracion;
+        vista.cargarClientes.Click += (_, _) => Seguro(() =>
+        {
+            if (MessageBox.Show(this, "¿Agregar 10 clientes ficticios y sus 20 pedidos a la demostración local? Se añadirán existencias para esos pedidos.",
+                Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            admin.CargarClientesYPedidos();
+            MessageBox.Show(this, "Clientes y 20 pedidos de demostración cargados. Puedes consultarlos en Clientes, Pedidos y Estadísticas.", Text);
+        });
         vista.auditoria.Click += (_, _) => Seguro(() =>
         {
             var eventos = admin.Auditoria().Select(x => new { FechaPanama = FechaPanama.Local(x.Fecha), x.Operacion }).ToArray();
             Encabezado(admin.Demostracion ? "Auditoría · Demostración local" : "Auditoría · Azure SQL");
             Mostrar(eventos.Length == 0 ? Tema.Texto("Todavía no hay operaciones registradas.") : Tema.Tabla(eventos));
         });
-        vista.intervalo.Text = $"Actualización de cocina: {cocina.Interval / 1000} segundos.";
+        vista.intervalo.Text = $"Cocina: cada {cocina.Interval / 1000} segundos · Demora: {demoraMinutos} minutos.";
         vista.Cargar += (_, _) => Seguro(() =>
         {
             if (MessageBox.Show(this, "¿Agregar registros ficticios a la demostración local?", Text, MessageBoxButtons.YesNo) != DialogResult.Yes) return;

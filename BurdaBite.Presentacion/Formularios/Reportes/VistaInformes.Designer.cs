@@ -93,8 +93,8 @@ partial class VistaInformes
         consultar.MinimumSize = new Size(45, 36);
         consultar.FlatStyle = FlatStyle.Flat;
         consultar.FlatAppearance.BorderSize = 0;
-        consultar.BackColor = Color.FromArgb(255, 183, 3);
-        consultar.ForeColor = Color.FromArgb(23, 23, 23);
+        consultar.BackColor = Color.FromArgb(212, 175, 55);
+        consultar.ForeColor = Color.FromArgb(17, 17, 17);
         consultar.TextAlign = ContentAlignment.MiddleCenter;
         consultar.UseVisualStyleBackColor = false;
         consultar.Padding = new Padding(8, 0, 8, 0);
@@ -108,8 +108,8 @@ partial class VistaInformes
         exportar.MinimumSize = new Size(45, 36);
         exportar.FlatStyle = FlatStyle.Flat;
         exportar.FlatAppearance.BorderSize = 0;
-        exportar.BackColor = Color.FromArgb(255, 183, 3);
-        exportar.ForeColor = Color.FromArgb(23, 23, 23);
+        exportar.BackColor = Color.FromArgb(212, 175, 55);
+        exportar.ForeColor = Color.FromArgb(17, 17, 17);
         exportar.TextAlign = ContentAlignment.MiddleCenter;
         exportar.UseVisualStyleBackColor = false;
         exportar.Padding = new Padding(8, 0, 8, 0);
@@ -135,7 +135,7 @@ partial class VistaInformes
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(930, 550);
         Name = "VistaInformes";
         totales = new Label();

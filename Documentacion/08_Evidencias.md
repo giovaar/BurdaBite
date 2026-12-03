@@ -6,9 +6,10 @@ Este documento resume el último estado verificable registrado en `PROGRESO.md`.
 
 | Comprobación | Resultado registrado | Alcance que sí demuestra |
 |---|---|---|
-| Compilación Debug y Release | Cero errores y cero advertencias, con SDK .NET 10.0.403, activos NuGet existentes y `TargetPlatformDisplayName=Windows`. | Que la solución compiló en este entorno y configuración; no sustituye la restauración en otra PC. |
-| Pruebas de servicios | 16 de 16 aprobadas en Debug y Release en la versión actual. | Reglas de negocio y persistencia local cubiertas por los casos siguientes. |
-| Interfaz programática | En Debug y Release se instanciaron 6 Forms y 20 UserControls; se verificaron 156 escenarios geométricos, cuatro pares de contraste y atajos del acceso en cada configuración. | Estructura, dimensiones lógicas y algunas propiedades de accesibilidad; no sustituye la revisión visual real. |
+| Compilación Debug y Release | Cero errores y cero advertencias el 3 de diciembre de 2026, con SDK .NET 10.0.401, restauración NuGet y `TargetPlatformDisplayName=Windows`. | Que la solución compiló en este entorno y configuración; no sustituye la restauración en otra PC. |
+| Pruebas de servicios | 26/26 aprobadas en Debug y Release. | Incluye catálogo comercial autorizado, respaldo exacto del historial anterior, carga única, existencias conservadas tras reiniciar, perfil confirmado y precios documentados, además de las reglas anteriores. |
+| Interfaz programática | En Debug y Release: filtros combinados de productos, reposición, reactivación y carga del gráfico correctos; 6 Forms, 20 UserControls, 156 escenarios geométricos, cuatro pares de contraste y atajos del acceso. | Estructura, comportamiento de esos controles y dimensiones lógicas; no sustituye la revisión visual real. |
+| Factura | Contenido comprobado por las pruebas. La comprobación gráfica se interrumpió porque no finalizó. | Vista previa y salida a impresora/PDF pendientes de comprobación manual; no se certifica impresión física. |
 | Diagnóstico CLI | Los modos público y administrativo informaron por separado que la conexión no estaba configurada. | Separación del diagnóstico por identidad; no demuestra conectividad ni permisos de Azure. |
 | Sintaxis SQL | Registro anterior: ScriptDom analizó 14 archivos SQL y el instalador con sus archivos incluidos, sin errores sintácticos. Los cambios SQL de esta ronda aún requieren repetir el análisis. | Lectura sintáctica local; no demuestra ejecución, transacciones ni permisos. |
 | Operaciones remotas | Ninguna modificación remota y ningún acceso a credenciales. | El estado de Azure continúa pendiente de validación autorizada. |
@@ -67,7 +68,7 @@ La salida se reprodujo en Debug y Release durante esta ronda. Para usarla como a
 
 - Para una distribución pública se recomienda una API intermedia que mantenga las credenciales SQL en el servidor, autorización por operación, límites de solicitudes y control de intentos centralizado.
 - El bloqueo por tres intentos de la demostración vive en la instancia de acceso; no equivale a un control de seguridad distribuido.
-- Delivery clasifica el pedido, pero la coordinación de dirección y reparto queda fuera del sistema. La devolución de dinero de pagos confirmados requiere un proceso externo.
+- Delivery exige y conserva teléfono y dirección. La coordinación efectiva del reparto y la devolución de dinero de pagos confirmados continúan como procesos externos.
 - El comprobante es comercial y no fiscal. Las imágenes deben copiarse a cada estación y el restablecimiento de credenciales aún requiere un procedimiento administrativo.
 - Los datos anteriores sin descuento por línea limitan algunas agrupaciones de informes; la interfaz solicita otro rango o agrupación cuando corresponde.
 - Los documentos Word, PDF y PowerPoint, los diagramas exportados, las capturas y las conclusiones individuales siguen pendientes de material real.

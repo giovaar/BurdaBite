@@ -37,8 +37,8 @@ partial class VistaCocina
         actualizar.MinimumSize = new Size(45, 36);
         actualizar.FlatStyle = FlatStyle.Flat;
         actualizar.FlatAppearance.BorderSize = 0;
-        actualizar.BackColor = Color.FromArgb(255, 183, 3);
-        actualizar.ForeColor = Color.FromArgb(23, 23, 23);
+        actualizar.BackColor = Color.FromArgb(212, 175, 55);
+        actualizar.ForeColor = Color.FromArgb(17, 17, 17);
         actualizar.TextAlign = ContentAlignment.MiddleCenter;
         actualizar.UseVisualStyleBackColor = false;
         actualizar.Padding = new Padding(8, 0, 8, 0);
@@ -48,7 +48,7 @@ partial class VistaCocina
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(930, 550);
         Name = "VistaCocina";
         Controls.Add(tarjetas);

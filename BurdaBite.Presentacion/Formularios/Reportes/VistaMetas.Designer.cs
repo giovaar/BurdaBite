@@ -36,8 +36,8 @@ partial class VistaMetas
         nueva.MinimumSize = new Size(45, 36);
         nueva.FlatStyle = FlatStyle.Flat;
         nueva.FlatAppearance.BorderSize = 0;
-        nueva.BackColor = Color.FromArgb(255, 183, 3);
-        nueva.ForeColor = Color.FromArgb(23, 23, 23);
+        nueva.BackColor = Color.FromArgb(212, 175, 55);
+        nueva.ForeColor = Color.FromArgb(17, 17, 17);
         nueva.TextAlign = ContentAlignment.MiddleCenter;
         nueva.UseVisualStyleBackColor = false;
         nueva.Padding = new Padding(8, 0, 8, 0);
@@ -47,7 +47,7 @@ partial class VistaMetas
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(930, 550);
         Name = "VistaMetas";
         Controls.Add(lista);

@@ -45,7 +45,7 @@ partial class VistaMenu
 
         panelPedido.Name = "panelPedido";
         panelPedido.Dock = DockStyle.Fill;
-        panelPedido.BackColor = Color.FromArgb(23, 23, 23);
+        panelPedido.BackColor = Color.FromArgb(17, 17, 17);
         panelPedido.ForeColor = Color.White;
         panelPedido.FlowDirection = FlowDirection.TopDown;
         panelPedido.WrapContents = false;
@@ -71,8 +71,8 @@ partial class VistaMenu
         continuar.AutoSize = true;
         continuar.FlatStyle = FlatStyle.Flat;
         continuar.FlatAppearance.BorderSize = 0;
-        continuar.BackColor = Color.FromArgb(255, 183, 3);
-        continuar.ForeColor = Color.FromArgb(23, 23, 23);
+        continuar.BackColor = Color.FromArgb(212, 175, 55);
+        continuar.ForeColor = Color.FromArgb(17, 17, 17);
         continuar.UseVisualStyleBackColor = false;
         continuar.Enabled = false;
 
@@ -104,10 +104,10 @@ partial class VistaMenu
         carga.Dock = DockStyle.Top;
         
         tituloMenu.Name = "tituloMenu";
-        tituloMenu.Text = "Menú BurdaBite";
+        tituloMenu.Text = "Menú BURDABITES";
         tituloMenu.AutoSize = true;
         tituloMenu.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
-        tituloMenu.ForeColor = Color.FromArgb(23, 23, 23);
+        tituloMenu.ForeColor = Color.FromArgb(17, 17, 17);
         tituloMenu.Margin = new Padding(0, 0, 0, 4);
 
         descripcionMenu.Name = "descripcionMenu";
@@ -133,7 +133,7 @@ partial class VistaMenu
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(1060, 600);
         Name = "VistaMenu";
         Controls.Add(cuerpo);

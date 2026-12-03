@@ -50,7 +50,7 @@ public sealed partial class FormularioAdministracion
             vista.mejoresProductos.Text = !desglose ? "Hay descuentos históricos sin desglose por producto." :
                 mejor.Length == 0 ? "No hay ventas en el periodo." :
                 string.Join("\n", mejor.Select(x => $"{x.Grupo} · {x.Unidades} unidades · ${x.Neto:F2}"));
-            var demorados = pedidos.Count(p => Negocio.Administracion.Activo(p) && DateTime.UtcNow - p.Fecha >= TimeSpan.FromMinutes(30));
+            var demorados = pedidos.Count(p => Negocio.Administracion.Activo(p) && DateTime.UtcNow - p.Fecha >= TimeSpan.FromMinutes(demoraMinutos));
             vista.alertasRecientes.Text = $"Alertas  ·  {demorados} pedidos demorados  ·  {stock.Length} productos por revisar";
         }
         catch (Exception error)
@@ -74,6 +74,8 @@ public sealed partial class FormularioAdministracion
         if (estadisticas)
         {
             vista.grafico.Text = "Ventas netas";
+            vista.volumen.Text = "Unidades vendidas";
+            vista.tabs.SelectedTab = vista.volumen;
             vista.tabs.TabPages.Remove(vista.cobros);
             vista.cobros.Dispose();
         }
@@ -110,7 +112,9 @@ public sealed partial class FormularioAdministracion
                     vista.resumen.Controls.Add(Tema.Tabla(datos.Select(v => new { v.Grupo, v.Pedidos, v.Unidades, v.Bruto, v.Descuento, v.Neto }).ToArray()));
                 else vista.resumen.Controls.Add(Tema.Tabla(datos));
                 vista.grafico.Controls.Add(Grafico(datos, v => v.Neto, "USD"));
-                vista.volumen.Controls.Add(Grafico(datos, v => v.Pedidos, "pedidos"));
+                vista.volumen.Controls.Add(estadisticas
+                    ? Grafico(datos.OrderByDescending(v => v.Unidades).ToArray(), v => v.Unidades, "unidades")
+                    : Grafico(datos, v => v.Pedidos, "pedidos"));
                 if (!estadisticas)
                     vista.cobros.Controls.Add(Grafico(resultado.Cobros, v => v.Cobrado, "USD"));
                 vista.exportar.Enabled = datos.Length > 0;
@@ -134,6 +138,11 @@ public sealed partial class FormularioAdministracion
     private static Panel Grafico(Venta[] datos, Func<Venta, decimal> valor, string unidad)
     {
         var panel = new Panel { AutoScroll = true, Dock = DockStyle.Fill, BackColor = Color.White };
+        if (datos.Length == 0)
+        {
+            panel.Controls.Add(Tema.Texto("No hay ventas en el período seleccionado."));
+            return panel;
+        }
         var barras = new Barras(datos, valor, unidad) { Height = Math.Max(60, datos.Length * 24 + 28), Dock = DockStyle.Top };
         panel.Controls.Add(barras);
         return panel;

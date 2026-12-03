@@ -77,13 +77,13 @@ partial class FormularioAdministracion
         lateral.Dock = DockStyle.Left;
         lateral.Width = 208;
         lateral.AutoScroll = true;
-        lateral.BackColor = Color.FromArgb(23, 23, 23);
+        lateral.BackColor = Color.FromArgb(17, 17, 17);
         lateral.Padding = new Padding(12, 8, 8, 12);
         marca = new Label();
         marca.Name = "marca";
         marca.Text = "BURDABITE";
         marca.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        marca.ForeColor = Color.FromArgb(255, 183, 3);
+        marca.ForeColor = Color.FromArgb(212, 175, 55);
         marca.AutoSize = true;
         marca.Margin = new Padding(8, 12, 0, 8);
         lateral.Controls.Add(marca);
@@ -122,7 +122,7 @@ partial class FormularioAdministracion
         pie.AutoSize = false;
         pie.Dock = DockStyle.Bottom;
         pie.Height = 28;
-        pie.BackColor = Color.FromArgb(23, 23, 23);
+        pie.BackColor = Color.FromArgb(17, 17, 17);
         pie.ForeColor = Color.White;
         
         contenido.Name = "contenido";
@@ -134,7 +134,7 @@ partial class FormularioAdministracion
         encabezado.Padding = new Padding(0, 0, 0, 12);
         encabezado.AutoSize = true;
         encabezado.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
-        encabezado.ForeColor = Color.FromArgb(23, 23, 23);
+        encabezado.ForeColor = Color.FromArgb(17, 17, 17);
         encabezado.Dock = DockStyle.Top;
         
         cocina.Interval = 15000;
@@ -147,7 +147,7 @@ partial class FormularioAdministracion
         botonDashboard.MinimumSize = new Size(45, 40);
         botonDashboard.FlatStyle = FlatStyle.Flat;
         botonDashboard.FlatAppearance.BorderSize = 0;
-        botonDashboard.BackColor = Color.FromArgb(23, 23, 23);
+        botonDashboard.BackColor = Color.FromArgb(17, 17, 17);
         botonDashboard.ForeColor = Color.White;
         botonDashboard.TextAlign = ContentAlignment.MiddleLeft;
         botonDashboard.UseVisualStyleBackColor = false;
@@ -162,7 +162,7 @@ partial class FormularioAdministracion
         botonPedidos.MinimumSize = new Size(45, 40);
         botonPedidos.FlatStyle = FlatStyle.Flat;
         botonPedidos.FlatAppearance.BorderSize = 0;
-        botonPedidos.BackColor = Color.FromArgb(23, 23, 23);
+        botonPedidos.BackColor = Color.FromArgb(17, 17, 17);
         botonPedidos.ForeColor = Color.White;
         botonPedidos.TextAlign = ContentAlignment.MiddleLeft;
         botonPedidos.UseVisualStyleBackColor = false;
@@ -177,7 +177,7 @@ partial class FormularioAdministracion
         botonCocina.MinimumSize = new Size(45, 40);
         botonCocina.FlatStyle = FlatStyle.Flat;
         botonCocina.FlatAppearance.BorderSize = 0;
-        botonCocina.BackColor = Color.FromArgb(23, 23, 23);
+        botonCocina.BackColor = Color.FromArgb(17, 17, 17);
         botonCocina.ForeColor = Color.White;
         botonCocina.TextAlign = ContentAlignment.MiddleLeft;
         botonCocina.UseVisualStyleBackColor = false;
@@ -192,7 +192,7 @@ partial class FormularioAdministracion
         botonProductos.MinimumSize = new Size(45, 40);
         botonProductos.FlatStyle = FlatStyle.Flat;
         botonProductos.FlatAppearance.BorderSize = 0;
-        botonProductos.BackColor = Color.FromArgb(23, 23, 23);
+        botonProductos.BackColor = Color.FromArgb(17, 17, 17);
         botonProductos.ForeColor = Color.White;
         botonProductos.TextAlign = ContentAlignment.MiddleLeft;
         botonProductos.UseVisualStyleBackColor = false;
@@ -207,7 +207,7 @@ partial class FormularioAdministracion
         botonCategorias.MinimumSize = new Size(45, 40);
         botonCategorias.FlatStyle = FlatStyle.Flat;
         botonCategorias.FlatAppearance.BorderSize = 0;
-        botonCategorias.BackColor = Color.FromArgb(23, 23, 23);
+        botonCategorias.BackColor = Color.FromArgb(17, 17, 17);
         botonCategorias.ForeColor = Color.White;
         botonCategorias.TextAlign = ContentAlignment.MiddleLeft;
         botonCategorias.UseVisualStyleBackColor = false;
@@ -222,7 +222,7 @@ partial class FormularioAdministracion
         botonInventario.MinimumSize = new Size(45, 40);
         botonInventario.FlatStyle = FlatStyle.Flat;
         botonInventario.FlatAppearance.BorderSize = 0;
-        botonInventario.BackColor = Color.FromArgb(23, 23, 23);
+        botonInventario.BackColor = Color.FromArgb(17, 17, 17);
         botonInventario.ForeColor = Color.White;
         botonInventario.TextAlign = ContentAlignment.MiddleLeft;
         botonInventario.UseVisualStyleBackColor = false;
@@ -237,7 +237,7 @@ partial class FormularioAdministracion
         botonClientes.MinimumSize = new Size(45, 40);
         botonClientes.FlatStyle = FlatStyle.Flat;
         botonClientes.FlatAppearance.BorderSize = 0;
-        botonClientes.BackColor = Color.FromArgb(23, 23, 23);
+        botonClientes.BackColor = Color.FromArgb(17, 17, 17);
         botonClientes.ForeColor = Color.White;
         botonClientes.TextAlign = ContentAlignment.MiddleLeft;
         botonClientes.UseVisualStyleBackColor = false;
@@ -252,7 +252,7 @@ partial class FormularioAdministracion
         botonPagos.MinimumSize = new Size(45, 40);
         botonPagos.FlatStyle = FlatStyle.Flat;
         botonPagos.FlatAppearance.BorderSize = 0;
-        botonPagos.BackColor = Color.FromArgb(23, 23, 23);
+        botonPagos.BackColor = Color.FromArgb(17, 17, 17);
         botonPagos.ForeColor = Color.White;
         botonPagos.TextAlign = ContentAlignment.MiddleLeft;
         botonPagos.UseVisualStyleBackColor = false;
@@ -267,7 +267,7 @@ partial class FormularioAdministracion
         botonPromociones.MinimumSize = new Size(45, 40);
         botonPromociones.FlatStyle = FlatStyle.Flat;
         botonPromociones.FlatAppearance.BorderSize = 0;
-        botonPromociones.BackColor = Color.FromArgb(23, 23, 23);
+        botonPromociones.BackColor = Color.FromArgb(17, 17, 17);
         botonPromociones.ForeColor = Color.White;
         botonPromociones.TextAlign = ContentAlignment.MiddleLeft;
         botonPromociones.UseVisualStyleBackColor = false;
@@ -282,7 +282,7 @@ partial class FormularioAdministracion
         botonMetas.MinimumSize = new Size(45, 40);
         botonMetas.FlatStyle = FlatStyle.Flat;
         botonMetas.FlatAppearance.BorderSize = 0;
-        botonMetas.BackColor = Color.FromArgb(23, 23, 23);
+        botonMetas.BackColor = Color.FromArgb(17, 17, 17);
         botonMetas.ForeColor = Color.White;
         botonMetas.TextAlign = ContentAlignment.MiddleLeft;
         botonMetas.UseVisualStyleBackColor = false;
@@ -297,7 +297,7 @@ partial class FormularioAdministracion
         botonEstadisticas.MinimumSize = new Size(45, 40);
         botonEstadisticas.FlatStyle = FlatStyle.Flat;
         botonEstadisticas.FlatAppearance.BorderSize = 0;
-        botonEstadisticas.BackColor = Color.FromArgb(23, 23, 23);
+        botonEstadisticas.BackColor = Color.FromArgb(17, 17, 17);
         botonEstadisticas.ForeColor = Color.White;
         botonEstadisticas.TextAlign = ContentAlignment.MiddleLeft;
         botonEstadisticas.UseVisualStyleBackColor = false;
@@ -312,7 +312,7 @@ partial class FormularioAdministracion
         botonInformes.MinimumSize = new Size(45, 40);
         botonInformes.FlatStyle = FlatStyle.Flat;
         botonInformes.FlatAppearance.BorderSize = 0;
-        botonInformes.BackColor = Color.FromArgb(23, 23, 23);
+        botonInformes.BackColor = Color.FromArgb(17, 17, 17);
         botonInformes.ForeColor = Color.White;
         botonInformes.TextAlign = ContentAlignment.MiddleLeft;
         botonInformes.UseVisualStyleBackColor = false;
@@ -327,7 +327,7 @@ partial class FormularioAdministracion
         botonAlertas.MinimumSize = new Size(45, 40);
         botonAlertas.FlatStyle = FlatStyle.Flat;
         botonAlertas.FlatAppearance.BorderSize = 0;
-        botonAlertas.BackColor = Color.FromArgb(23, 23, 23);
+        botonAlertas.BackColor = Color.FromArgb(17, 17, 17);
         botonAlertas.ForeColor = Color.White;
         botonAlertas.TextAlign = ContentAlignment.MiddleLeft;
         botonAlertas.UseVisualStyleBackColor = false;
@@ -342,7 +342,7 @@ partial class FormularioAdministracion
         botonConfiguracion.MinimumSize = new Size(45, 40);
         botonConfiguracion.FlatStyle = FlatStyle.Flat;
         botonConfiguracion.FlatAppearance.BorderSize = 0;
-        botonConfiguracion.BackColor = Color.FromArgb(23, 23, 23);
+        botonConfiguracion.BackColor = Color.FromArgb(17, 17, 17);
         botonConfiguracion.ForeColor = Color.White;
         botonConfiguracion.TextAlign = ContentAlignment.MiddleLeft;
         botonConfiguracion.UseVisualStyleBackColor = false;
@@ -357,7 +357,7 @@ partial class FormularioAdministracion
         botonSalir.MinimumSize = new Size(45, 40);
         botonSalir.FlatStyle = FlatStyle.Flat;
         botonSalir.FlatAppearance.BorderSize = 0;
-        botonSalir.BackColor = Color.FromArgb(23, 23, 23);
+        botonSalir.BackColor = Color.FromArgb(17, 17, 17);
         botonSalir.ForeColor = Color.White;
         botonSalir.TextAlign = ContentAlignment.MiddleLeft;
         botonSalir.UseVisualStyleBackColor = false;
@@ -369,10 +369,10 @@ partial class FormularioAdministracion
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         ClientSize = new Size(1180, 720);
         StartPosition = FormStartPosition.CenterParent;
-        Text = "BurdaBite | Administración";
+        Text = "BURDABITES | Administración";
         MinimumSize = new Size(780, 480);
         Name = "FormularioAdministracion";
         Controls.Add(area);

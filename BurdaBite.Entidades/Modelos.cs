@@ -10,6 +10,14 @@ public record Producto(int Id, int IdCategoria, string Codigo, string Nombre, st
         && Path.GetExtension(nombre).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png";
 }
 public record Cliente(int Id, string Nombre, string Telefono, string Correo, bool Activo = true);
+public record ConfiguracionRestaurante(string Contacto = "", int ActualizacionCocinaSegundos = 15, int DemoraMinutos = 30);
+public record PerfilComercial(string Version, string Nombre, string Eslogan, string Telefono, string TelefonoMostrar,
+    string Horario, string HorarioFranja, string Ubicacion, string Instagram, string RedesUrl)
+{
+    public string Contacto => $"{TelefonoMostrar}\n{Horario}\n{Ubicacion} · {Instagram}";
+}
+public record ProductoComercial(string Codigo, string Categoria, string Nombre, string Descripcion, decimal Precio, string Imagen);
+public record DatosClientePedido(string Nombre = "", string Telefono = "", string Direccion = "");
 public record Promocion(int Id, int IdProducto, string Nombre, decimal Porcentaje,
     DateTime Inicio, DateTime Fin, bool Activo = true);
 public record Meta(int Id, string Nombre, string Tipo, decimal Objetivo, DateTime Inicio, DateTime Fin, bool Activo = true);
@@ -26,7 +34,8 @@ public record Historial(string Estado, DateTime Fecha, string Observaciones);
 public record Pago(int Id, string Metodo, decimal Monto, string Referencia, string Estado, DateTime Fecha, DateTime? FechaConfirmacion = null);
 public record Movimiento(int IdProducto, string Tipo, int Cantidad, int Anterior, int Nuevo, string Motivo, DateTime Fecha);
 public record Pedido(int Id, DateTime Fecha, string Modalidad, string Estado, string Observaciones,
-    decimal Subtotal, decimal Descuento, LineaPedido[] Lineas, Historial[] Historial, Pago[] Pagos, string Token, Guid Solicitud, bool DescuentoPorLineaDisponible = true)
+    decimal Subtotal, decimal Descuento, LineaPedido[] Lineas, Historial[] Historial, Pago[] Pagos, string Token, Guid Solicitud,
+    bool DescuentoPorLineaDisponible = true, int? IdCliente = null, string Cliente = "", string Telefono = "", string Direccion = "")
 {
     public decimal Total => Subtotal - Descuento;
     public decimal Cobrado => Pagos.Where(p => p.Estado == "Confirmado").Sum(p => p.Monto);

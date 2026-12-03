@@ -14,11 +14,19 @@ public sealed class EstadoDemo
     public List<Movimiento> Movimientos { get; init; } = [];
     public List<EventoAuditoria> Auditoria { get; init; } = [];
     public bool DatosAcademicos { get; set; }
+    public bool DatosClientesPedidos { get; set; }
+    public string VersionCatalogoBurda { get; set; } = "";
     public Credencial? Credencial { get; set; }
 }
 
 public sealed class AlmacenDemo(string ruta)
 {
+    public void RespaldarCatalogo()
+    {
+        if (File.Exists(ruta))
+            File.Copy(ruta, ruta + ".antes-catalogo-burda-" + Guid.NewGuid().ToString("N") + ".bak");
+    }
+
     public EstadoDemo Leer()
     {
         try

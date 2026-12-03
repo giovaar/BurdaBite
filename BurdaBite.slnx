@@ -35,6 +35,7 @@
     <File Path="Documentacion/11_Borrador_Informe.md" />
     <File Path="Documentacion/12_Borrador_Presentacion.md" />
     <File Path="Documentacion/13_Colaboracion.md" />
+    <File Path="Documentacion/14_Propuesta_Datos_Reales.md" />
     <File Path="Documentacion/Verificar_Interfaz.ps1" />
   </Folder>
   <Folder Name="/Requisitos/">

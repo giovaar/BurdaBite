@@ -46,8 +46,8 @@ partial class VistaInventario
         registrar.MinimumSize = new Size(45, 36);
         registrar.FlatStyle = FlatStyle.Flat;
         registrar.FlatAppearance.BorderSize = 0;
-        registrar.BackColor = Color.FromArgb(255, 183, 3);
-        registrar.ForeColor = Color.FromArgb(23, 23, 23);
+        registrar.BackColor = Color.FromArgb(212, 175, 55);
+        registrar.ForeColor = Color.FromArgb(17, 17, 17);
         registrar.TextAlign = ContentAlignment.MiddleCenter;
         registrar.UseVisualStyleBackColor = false;
         registrar.Padding = new Padding(8, 0, 8, 0);
@@ -91,7 +91,7 @@ partial class VistaInventario
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(930, 550);
         Name = "VistaInventario";
         Controls.Add(pestanas);

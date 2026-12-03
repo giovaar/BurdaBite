@@ -2,12 +2,12 @@ namespace BurdaBite;
 
 internal static class Tema
 {
-    internal static readonly Color Carbon = Color.FromArgb(23, 23, 23);
-    internal static readonly Color Crema = Color.FromArgb(255, 248, 239);
-    internal static readonly Color Amarillo = Color.FromArgb(255, 183, 3);
-    internal static readonly Color Naranja = Color.FromArgb(251, 133, 0);
+    internal static readonly Color Carbon = Color.FromArgb(17, 17, 17);
+    internal static readonly Color Crema = Color.FromArgb(242, 237, 228);
+    internal static readonly Color Amarillo = Color.FromArgb(212, 175, 55);
+    internal static readonly Color Naranja = Color.FromArgb(229, 57, 53);
     internal static readonly Color GrisClaro = Color.FromArgb(229, 231, 235);
-    internal static readonly Color Rojo = Color.FromArgb(230, 57, 70);
+    internal static readonly Color Rojo = Color.FromArgb(229, 57, 53);
     internal static readonly Color Verde = Color.FromArgb(22, 163, 74);
     internal static readonly Color Secundario = Color.FromArgb(75, 85, 99);
     internal static readonly Color Rosa = Color.FromArgb(255, 229, 232);

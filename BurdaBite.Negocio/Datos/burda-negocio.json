@@ -1,0 +1,16 @@
+{
+  "Version": "2026-12-03-v1",
+  "Nombre": "BURDABITES",
+  "Eslogan": "Sabor que se queda.",
+  "Telefono": "67971179",
+  "TelefonoMostrar": "+507 6797-1179",
+  "Horario": "Todos los días de 6:30 p. m. a 11:30 p. m.",
+  "HorarioFranja": "p. m.",
+  "Ubicacion": "Vía Porras, Panamá",
+  "Instagram": "@burdabites",
+  "RedesUrl": "https://linktr.ee/qr/11e6c20c-bf22-4eb5-b6ff-b8af36ffabba",
+  "FuenteContacto": "Confirmado directamente por el propietario en este chat el 2026-12-03. Google no verificado de forma independiente.",
+  "FuenteCatalogo": "Menú A3 autorizado, output/burdabites-A3/documentacion/catalogo-y-precios.csv",
+  "StockInicialDemostracion": 20,
+  "InventarioReal": false
+}

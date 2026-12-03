@@ -1,0 +1,322 @@
+[
+  {
+    "Codigo": "BURDA-001",
+    "Categoria": "Hamburguesas",
+    "Nombre": "BurdaBurger",
+    "Descripcion": "Nuestra versión más cargada: tres proteínas a tu elección, bacon crujiente, huevo, queso amarillo, vegetales, papitas ralladas y salsa especial para hamburguesas, en brioche.",
+    "Precio": "10",
+    "Imagen": "burdaburger.png"
+  },
+  {
+    "Codigo": "BURDA-002",
+    "Categoria": "Hamburguesas",
+    "Nombre": "Sencilla",
+    "Descripcion": "Carne o pollo, queso amarillo fundido, huevo, lechuga, tomate, papitas crujientes y nuestra salsa especial para hamburguesas, en pan brioche.",
+    "Precio": "6",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-003",
+    "Categoria": "Hamburguesas",
+    "Nombre": "Doble",
+    "Descripcion": "Dos proteínas a tu elección, bacon crujiente, queso amarillo fundido, huevo, vegetales, papitas ralladas y salsa especial para hamburguesas, en pan brioche.",
+    "Precio": "8",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-004",
+    "Categoria": "WrapBurgers",
+    "Nombre": "WrapBurger",
+    "Descripcion": "Carne o pollo, queso amarillo, huevo, vegetales, papitas ralladas y salsa especial, en tortilla.",
+    "Precio": "6.50",
+    "Imagen": "wrapburger.png"
+  },
+  {
+    "Codigo": "BURDA-005",
+    "Categoria": "WrapBurgers",
+    "Nombre": "Doble WrapBurger",
+    "Descripcion": "Dos proteínas, bacon crujiente, queso amarillo, huevo, vegetales, papitas ralladas y salsa especial, en tortilla.",
+    "Precio": "8.50",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-006",
+    "Categoria": "WrapBurgers",
+    "Nombre": "Burda WrapBurger",
+    "Descripcion": "Tres proteínas, bacon crujiente, queso amarillo, huevo, vegetales, papitas ralladas y salsa especial, en tortilla.",
+    "Precio": "10.50",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-007",
+    "Categoria": "Hamburguesas",
+    "Nombre": "Burger Cheese",
+    "Descripcion": "Carne o pollo, bacon crujiente y queso de mano fundido, con queso amarillo, huevo, lechuga, tomate, papitas ralladas y salsa especial, en brioche.",
+    "Precio": "8",
+    "Imagen": "quesuda.png"
+  },
+  {
+    "Codigo": "BURDA-008",
+    "Categoria": "Hamburguesas",
+    "Nombre": "Burger Baconator",
+    "Descripcion": "Carne o pollo con doble bacon crujiente, queso amarillo, huevo, lechuga, tomate, papitas ralladas y salsa especial para hamburguesas, en brioche.",
+    "Precio": "7",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-009",
+    "Categoria": "Hamburguesas",
+    "Nombre": "SmashBurger",
+    "Descripcion": "Doble carne con técnica smash, doble queso amarillo y doble bacon, papitas ralladas y salsa especial para hamburguesas, en brioche. Sin huevo ni vegetales.",
+    "Precio": "10",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-010",
+    "Categoria": "Hamburguesas",
+    "Nombre": "La Criolla",
+    "Descripcion": "Nuestra Sencilla con queso blanco frito, tajadas y topping de tequeños incluido. Carne o pollo, queso amarillo, huevo, lechuga, tomate, papitas ralladas y salsa especial, en pan brioche.",
+    "Precio": "12",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-011",
+    "Categoria": "Hamburguesas",
+    "Nombre": "La Maracucha",
+    "Descripcion": "Nuestra Sencilla con jamón y queso blanco. Carne o pollo, queso amarillo, huevo, lechuga, tomate, papitas ralladas y salsa especial, en pan brioche.",
+    "Precio": "8",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-012",
+    "Categoria": "BurDogs",
+    "Nombre": "BurDog",
+    "Descripcion": "Salchicha, repollo, cebolla y papitas ralladas, con nuestra salsa especial para hot dogs. Elige queso parmesano o amarillo.",
+    "Precio": "3.50",
+    "Imagen": "burdog.png"
+  },
+  {
+    "Codigo": "BURDA-013",
+    "Categoria": "BurDogs",
+    "Nombre": "BurDog Jr",
+    "Descripcion": "Pan y salchicha pequeños, repollo, cebolla, papitas ralladas y salsa especial para hot dogs. Elige queso parmesano o amarillo.",
+    "Precio": "2",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-014",
+    "Categoria": "BurDogs",
+    "Nombre": "Queso Caliente",
+    "Descripcion": "BurDog con queso de mano fundido: salchicha, repollo, cebolla, papitas ralladas, queso parmesano o amarillo y nuestra salsa especial para hot dogs.",
+    "Precio": "5.50",
+    "Imagen": "queso-caliente.png"
+  },
+  {
+    "Codigo": "BURDA-015",
+    "Categoria": "BurDogs",
+    "Nombre": "Bacon Caliente",
+    "Descripcion": "BurDog con bacon crujiente: salchicha, repollo, cebolla, papitas ralladas, queso parmesano o amarillo y nuestra salsa especial para hot dogs.",
+    "Precio": "4.50",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-016",
+    "Categoria": "Bebidas",
+    "Nombre": "Sodas",
+    "Descripcion": "",
+    "Precio": "1.50",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-017",
+    "Categoria": "Bebidas",
+    "Nombre": "Té frío de la casa",
+    "Descripcion": "",
+    "Precio": "1",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-018",
+    "Categoria": "Bebidas",
+    "Nombre": "Frescolita",
+    "Descripcion": "",
+    "Precio": "1.75",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-019",
+    "Categoria": "Bebidas",
+    "Nombre": "Malta",
+    "Descripcion": "",
+    "Precio": "1.75",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-020",
+    "Categoria": "Adicionales",
+    "Nombre": "Bacon",
+    "Descripcion": "",
+    "Precio": "1",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-021",
+    "Categoria": "Adicionales",
+    "Nombre": "Huevo",
+    "Descripcion": "",
+    "Precio": "1",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-022",
+    "Categoria": "Adicionales",
+    "Nombre": "Maíz",
+    "Descripcion": "",
+    "Precio": "1",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-023",
+    "Categoria": "Adicionales",
+    "Nombre": "Queso de mano",
+    "Descripcion": "",
+    "Precio": "2",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-024",
+    "Categoria": "Adicionales",
+    "Nombre": "Tenders individuales",
+    "Descripcion": "Tenders de pollo doraditos y crujientes, perfectos para agregar a tu pedido. Con salsa de la casa. Precio por unidad.",
+    "Precio": "1.50",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-025",
+    "Categoria": "Pepitos",
+    "Nombre": "Pepito Burda",
+    "Descripcion": "Pan viril completo con carne, pollo, chorizo y bacon; lechuga, maíz, queso parmesano y amarillo, papitas ralladas y salsas de la casa.",
+    "Precio": "14",
+    "Imagen": "pepito.png"
+  },
+  {
+    "Codigo": "BURDA-026",
+    "Categoria": "Pepitos",
+    "Nombre": "Pepito Sencillo",
+    "Descripcion": "Medio pan viril con carne, pollo, chorizo y bacon; lechuga, maíz, queso parmesano y amarillo, papitas ralladas y salsas de la casa.",
+    "Precio": "8",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-027",
+    "Categoria": "Pepitos",
+    "Nombre": "PepiWrap",
+    "Descripcion": "Carne, pollo, chorizo y bacon, con lechuga, maíz, quesos parmesano y amarillo, papitas ralladas y salsas de la casa, en tortilla.",
+    "Precio": "10",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-028",
+    "Categoria": "SalchiBurdas",
+    "Nombre": "SalchiBurda",
+    "Descripcion": "Papas fritas con salchicha, chorizo, pollo, bacon, maíz, queso parmesano y amarillo y nuestras salsas. Cargada de sabor.",
+    "Precio": "8",
+    "Imagen": "salchiburda.png"
+  },
+  {
+    "Codigo": "BURDA-029",
+    "Categoria": "SalchiBurdas",
+    "Nombre": "SalchiBurda Jr",
+    "Descripcion": "Una porción más pequeña: papas fritas, salchicha, chorizo, bacon, maíz, queso parmesano y amarillo y salsas de la casa. Sin pollo.",
+    "Precio": "5",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-030",
+    "Categoria": "BurDogs",
+    "Nombre": "Vaca Flaca",
+    "Descripcion": "Hot dog cargado de sabor: jamón, queso amarillo, queso blanco frito y bacon, con repollo, papitas ralladas y salsas.",
+    "Precio": "4.50",
+    "Imagen": "vaca-flaca.png"
+  },
+  {
+    "Codigo": "BURDA-031",
+    "Categoria": "Especialidades",
+    "Nombre": "Arepa Burger",
+    "Descripcion": "Carne o pollo, queso amarillo, huevo, lechuga, tomate, papitas ralladas y salsa especial, en arepa.",
+    "Precio": "6",
+    "Imagen": "arepa-burger.jpg"
+  },
+  {
+    "Codigo": "BURDA-032",
+    "Categoria": "Pepitos",
+    "Nombre": "Pepito Sencillo + Queso de Mano",
+    "Descripcion": "Medio pan viril.",
+    "Precio": "10",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-033",
+    "Categoria": "Pepitos",
+    "Nombre": "Pepito Burda + Queso de Mano",
+    "Descripcion": "Pan viril completo.",
+    "Precio": "16",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-034",
+    "Categoria": "Combos",
+    "Nombre": "La Juntadera Burda",
+    "Descripcion": "¡La juntadera tiene sabor Burda! Hamburguesa, pepito, BurDogs, papas y tenders crujientes, acompañados de cuatro tés fríos. Incluye: 2 BurDog Jr; 1 Hamburguesa Sencilla; 1 Pepito Sencillo; 2 raciones de papas fritas; 6 tenders de pollo; 4 tés fríos.",
+    "Precio": "25.99",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-035",
+    "Categoria": "Combos",
+    "Nombre": "La Burda Fiesta",
+    "Descripcion": "¡Una fiesta de sabores para compartir! Dos SalchiBurdas, BurDogs, hamburguesa y tenders crujientes, acompañados de cuatro tés fríos. Incluye: 2 SalchiBurda regulares; 2 BurDog Jr; 1 Hamburguesa Sencilla; 6 tenders de pollo; 4 tés fríos.",
+    "Precio": "29.99",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-036",
+    "Categoria": "Combos",
+    "Nombre": "Par de BurDogs",
+    "Descripcion": "2 BurDogs · 1 orden de papas fritas · 1 té frío de 12 oz.",
+    "Precio": "8",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-037",
+    "Categoria": "Combos",
+    "Nombre": "Burda Dúo",
+    "Descripcion": "2 Sencillas · 1 orden de papas para compartir · 2 tés fríos.",
+    "Precio": "14",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-038",
+    "Categoria": "Combos",
+    "Nombre": "Burda Mix",
+    "Descripcion": "1 BurdaBurger · 2 BurDogs · 1 orden de papas · 2 tés fríos.",
+    "Precio": "18",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-039",
+    "Categoria": "Combos",
+    "Nombre": "Burda Crew",
+    "Descripcion": "2 Dobles · 2 BurDogs · 2 órdenes de papas · 4 tés fríos.",
+    "Precio": "27.00",
+    "Imagen": ""
+  },
+  {
+    "Codigo": "BURDA-040",
+    "Categoria": "Combos",
+    "Nombre": "Combo de Tenders",
+    "Descripcion": "Cuatro tenders doraditos y crujientes, acompañados de papas fritas, té frío y salsa de la casa. Incluye: 4 tenders de pollo; Papas fritas; Té frío de la casa; Salsa de la casa incluida.",
+    "Precio": "6.00",
+    "Imagen": "tenders.png"
+  }
+]

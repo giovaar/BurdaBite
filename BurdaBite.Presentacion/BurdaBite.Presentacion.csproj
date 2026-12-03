@@ -7,6 +7,7 @@
     <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="Recursos/Marca/*;Recursos/Productos/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../BurdaBite.Negocio/BurdaBite.Negocio.csproj" />
     <ProjectReference Include="../BurdaBite.Entidades/BurdaBite.Entidades.csproj" />
   </ItemGroup>

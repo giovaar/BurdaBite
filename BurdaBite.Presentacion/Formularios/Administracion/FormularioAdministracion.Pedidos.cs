@@ -18,7 +18,7 @@ public sealed partial class FormularioAdministracion
         var vista = new VistaPedidos();
         var pedidos = admin.Pedidos();
         CargarOpciones(vista.estado, ["Todos los estados", .. Tienda.Estados, "Cancelado"]);
-        var filas = pedidos.Select(p => new FilaPedido(p.Id, FechaPanama.Local(p.Fecha), p.Modalidad, p.Estado,
+        var filas = pedidos.Select(p => new FilaPedido(p.Id, FechaPanama.Local(p.Fecha), p.Cliente, p.Modalidad, p.Estado,
             p.Total, p.Cobrado, Negocio.Administracion.Activo(p) ? Math.Max(0, (int)(DateTime.UtcNow - p.Fecha).TotalMinutes) : null)).ToArray();
         void Filtrar() => vista.tabla.DataSource = filas.Where(p =>
             (!vista.desde.Checked || p.FechaPanama.Date >= vista.desde.Value.Date)
@@ -51,7 +51,7 @@ public sealed partial class FormularioAdministracion
         Mostrar(vista);
     }
 
-    private sealed record FilaPedido(int Numero, DateTime FechaPanama, string Modalidad, string Estado, decimal Total, decimal Cobrado, int? EsperaMinutos);
+    private sealed record FilaPedido(int Numero, DateTime FechaPanama, string Cliente, string Modalidad, string Estado, decimal Total, decimal Cobrado, int? EsperaMinutos);
 
     private void Detalle(Pedido p, bool verPagos)
     {
@@ -92,7 +92,7 @@ public sealed partial class FormularioAdministracion
             ActualizarNotas();
         }
 
-        void ActualizarNotas() => ventana.notas.Text = $"{p.Modalidad} · {p.Observaciones}\nTotal ${p.Total:F2} · Pagos confirmados ${p.Cobrado:F2}";
+        void ActualizarNotas() => ventana.notas.Text = $"{(p.Cliente.Length > 0 ? p.Cliente + " · " : "")}{p.Modalidad} · {p.Telefono} · {p.Direccion}\n{p.Observaciones}\nTotal ${p.Total:F2} · Pagos confirmados ${p.Cobrado:F2}";
         void CambiarPago(string accion, string estado) => Seguro(() =>
         {
             var pago = Elegido<Pago>(tablaPagos);
@@ -146,14 +146,14 @@ public sealed partial class FormularioAdministracion
                     {
                         var bloque = Tema.Fila(true);
                         var minutos = Math.Max(0, (int)(DateTime.UtcNow - p.Fecha).TotalMinutes);
-                        bloque.BackColor = minutos >= 30 ? Tema.Rosa : Color.White;
+                        bloque.BackColor = minutos >= demoraMinutos ? Tema.Rosa : Color.White;
                         bloque.MinimumSize = new Size(196, 0);
                         bloque.Padding = new Padding(8);
                         bloque.Controls.Add(new Label { Text = $"Pedido #{p.Id}", AutoSize = true, Font = Tema.Subtitulo });
                         var descripcion = string.Join("\n", p.Lineas.Select(l => $"{l.Cantidad} × {l.Producto}"));
                         bloque.Controls.Add(new Label
                         {
-                            Text = $"{p.Modalidad} · {minutos} min{(minutos >= 30 ? " · Demorado" : "")}\n{descripcion}\n{p.Observaciones}",
+                            Text = $"{p.Modalidad} · {minutos} min{(minutos >= demoraMinutos ? " · Demorado" : "")}\n{descripcion}\n{p.Observaciones}",
                             AutoSize = true, MaximumSize = new Size(184, 0)
                         });
                         var avanzar = Tema.Boton(Tienda.Estados[Tienda.Estados.ToList().IndexOf(estado) + 1]);
@@ -187,23 +187,11 @@ public sealed partial class FormularioAdministracion
 
     private void Comprobante(Pedido p)
     {
-        var texto = new List<string>
-        {
-            Environment.GetEnvironmentVariable("BURGERBITE_CONTACTO") ?? "Contacto pendiente de configurar",
-            admin.Demostracion ? "Comprobante no fiscal · Demostración" : "Comprobante no fiscal",
-            $"Pedido #{p.Id} | {FechaPanama.Local(p.Fecha):dd/MM/yyyy HH:mm} | {p.Modalidad}", "", "Productos"
-        };
-        foreach (var linea in p.Lineas)
-        {
-            string baseLinea = $"{linea.Cantidad} × {linea.Producto} · ${linea.Precio:F2} c/u";
-            texto.Add(p.DescuentoPorLineaDisponible
-                ? $"{baseLinea} · Descuento ${linea.Descuento:F2} · ${linea.Subtotal - linea.Descuento:F2}"
-                : $"{baseLinea} · Bruto ${linea.Subtotal:F2}");
-        }
-        if (!p.DescuentoPorLineaDisponible) texto.Add("Descuento histórico disponible en el total del pedido.");
-        texto.AddRange(["", $"Subtotal ${p.Subtotal:F2}", $"Descuentos ${p.Descuento:F2}", $"Total ${p.Total:F2}", "", "Pagos registrados"]);
-        texto.AddRange(p.Pagos.Length == 0 ? ["Sin pagos registrados"] : p.Pagos.Select(x => $"{x.Metodo} · ${x.Monto:F2} · {x.Estado}"));
-        using var documento = new PrintDocument { DocumentName = $"BurdaBite - Pedido {p.Id}" };
+        var texto = Facturacion.Lineas(p, admin.Demostracion, admin.Configuracion().Contacto);
+        using var documento = new PrintDocument { DocumentName = $"BURDABITES - Factura {p.Id}" };
+        using var logo = MarcaBurda.Cargar("logo-original.jpg");
+        if (!documento.PrinterSettings.IsValid)
+            throw new ReglaException("Configura una impresora o Microsoft Print to PDF para ver e imprimir la factura.");
         using var fuente = new Font("Segoe UI", 11);
         using var marca = new Font("Segoe UI", 18, FontStyle.Bold);
         int indice = 0, pagina = 0;
@@ -213,12 +201,14 @@ public sealed partial class FormularioAdministracion
             var grafico = e.Graphics!;
             pagina++;
             var margen = e.MarginBounds;
-            grafico.DrawString("BurdaBite", marca, Brushes.Black, margen.Left, margen.Top);
-            grafico.DrawString($"Pedido #{p.Id}   ·   Página {pagina}", fuente, Brushes.Black, margen.Left, margen.Top + 28);
-            grafico.DrawLine(Pens.Black, margen.Left, margen.Top + 48, margen.Right, margen.Top + 48);
-            float y = margen.Top + 60;
+            if (logo is not null) MarcaBurda.Dibujar(grafico, logo, new Rectangle(margen.Left, margen.Top, 70, 76));
+            int inicioMarca = margen.Left + (logo is null ? 0 : 82);
+            grafico.DrawString("BURDABITES", marca, Brushes.Black, inicioMarca, margen.Top);
+            grafico.DrawString($"Pedido #{p.Id}   ·   Página {pagina}", fuente, Brushes.Black, inicioMarca, margen.Top + 30);
+            grafico.DrawLine(Pens.Black, margen.Left, margen.Top + 82, margen.Right, margen.Top + 82);
+            float y = margen.Top + 94;
             float comienzo = y;
-            while (indice < texto.Count)
+            while (indice < texto.Length)
             {
                 string linea = texto[indice];
                 float alto = Math.Max(fuente.GetHeight(grafico), grafico.MeasureString(linea, fuente, e.MarginBounds.Width).Height);
@@ -227,9 +217,20 @@ public sealed partial class FormularioAdministracion
                 y += alto + 4;
                 indice++;
             }
-            e.HasMorePages = indice < texto.Count;
+            e.HasMorePages = indice < texto.Length;
         };
-        using var vista = new PrintPreviewDialog { Document = documento, Width = 900, Height = 700 };
+        using var vista = new PrintPreviewDialog { Text = $"Factura del pedido #{p.Id} · Vista previa", Document = documento, Width = 900, Height = 700 };
+        var barra = vista.Controls.OfType<ToolStrip>().FirstOrDefault();
+        if (barra is not null)
+        {
+            var imprimir = new ToolStripButton("Elegir impresora e imprimir");
+            imprimir.Click += (_, _) => Seguro(() =>
+            {
+                using var dialogo = new PrintDialog { Document = documento, UseEXDialog = true, AllowSomePages = false };
+                if (dialogo.ShowDialog(vista) == DialogResult.OK) documento.Print();
+            });
+            barra.Items.Add(imprimir);
+        }
         vista.ShowDialog(this);
     }
 }

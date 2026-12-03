@@ -41,7 +41,7 @@ partial class CamposCancelacion
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(590, 400);
         Name = "CamposCancelacion";
         Controls.Add(tabla);

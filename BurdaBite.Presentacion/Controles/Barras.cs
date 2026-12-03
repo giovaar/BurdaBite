@@ -31,7 +31,8 @@ internal sealed class Barras(Venta[] datos, Func<Venta, decimal> valor, string u
             float ancho = (float)(valor(dato) / maximo) * anchoGrafico;
             e.Graphics.FillRectangle(pista, etiquetas, y + 5, anchoGrafico, espacio - 10);
             e.Graphics.FillRectangle(barra, etiquetas, y + 5, ancho, espacio - 10);
-            TextRenderer.DrawText(e.Graphics, $"{valor(dato):N2} {unidad}", Tema.Fuente,
+            string numero = valor(dato).ToString(unidad == "USD" ? "N2" : "N0");
+            TextRenderer.DrawText(e.Graphics, $"{numero} {unidad}", Tema.Fuente,
                 new Rectangle(etiquetas + anchoGrafico + 6, y, 94, espacio), Tema.Carbon,
                 TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }

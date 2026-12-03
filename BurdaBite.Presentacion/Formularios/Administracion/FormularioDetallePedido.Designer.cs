@@ -70,8 +70,8 @@ partial class FormularioDetallePedido
         registrar.MinimumSize = new Size(45, 36);
         registrar.FlatStyle = FlatStyle.Flat;
         registrar.FlatAppearance.BorderSize = 0;
-        registrar.BackColor = Color.FromArgb(255, 183, 3);
-        registrar.ForeColor = Color.FromArgb(23, 23, 23);
+        registrar.BackColor = Color.FromArgb(212, 175, 55);
+        registrar.ForeColor = Color.FromArgb(17, 17, 17);
         registrar.TextAlign = ContentAlignment.MiddleCenter;
         registrar.UseVisualStyleBackColor = false;
         registrar.Padding = new Padding(8, 0, 8, 0);
@@ -85,8 +85,8 @@ partial class FormularioDetallePedido
         confirmar.MinimumSize = new Size(45, 36);
         confirmar.FlatStyle = FlatStyle.Flat;
         confirmar.FlatAppearance.BorderSize = 0;
-        confirmar.BackColor = Color.FromArgb(255, 183, 3);
-        confirmar.ForeColor = Color.FromArgb(23, 23, 23);
+        confirmar.BackColor = Color.FromArgb(212, 175, 55);
+        confirmar.ForeColor = Color.FromArgb(17, 17, 17);
         confirmar.TextAlign = ContentAlignment.MiddleCenter;
         confirmar.UseVisualStyleBackColor = false;
         confirmar.Padding = new Padding(8, 0, 8, 0);
@@ -100,8 +100,8 @@ partial class FormularioDetallePedido
         anular.MinimumSize = new Size(45, 36);
         anular.FlatStyle = FlatStyle.Flat;
         anular.FlatAppearance.BorderSize = 0;
-        anular.BackColor = Color.FromArgb(255, 183, 3);
-        anular.ForeColor = Color.FromArgb(23, 23, 23);
+        anular.BackColor = Color.FromArgb(212, 175, 55);
+        anular.ForeColor = Color.FromArgb(17, 17, 17);
         anular.TextAlign = ContentAlignment.MiddleCenter;
         anular.UseVisualStyleBackColor = false;
         anular.Padding = new Padding(8, 0, 8, 0);
@@ -111,7 +111,7 @@ partial class FormularioDetallePedido
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         ClientSize = new Size(820, 480);
         StartPosition = FormStartPosition.CenterParent;
         Text = "Detalle de pedido";

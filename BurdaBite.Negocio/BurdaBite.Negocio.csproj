@@ -6,6 +6,7 @@
     
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Datos/*.json" />
     <ProjectReference Include="../BurdaBite.Datos/BurdaBite.Datos.csproj" />
     <ProjectReference Include="../BurdaBite.Entidades/BurdaBite.Entidades.csproj" />
   </ItemGroup>

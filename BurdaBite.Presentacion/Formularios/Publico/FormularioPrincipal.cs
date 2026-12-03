@@ -12,10 +12,26 @@ public partial class FormularioPrincipal : Form
     private Guid solicitud = Guid.NewGuid();
     private bool intentoPendiente;
     private bool comprobando;
-    private void AlPintarPortada(object? sender, PaintEventArgs e) =>
-        Ilustraciones.Dibujar(e.Graphics, artePortada.ClientRectangle, "Hamburguesas", portada: true);
+    private Image? logoBurda;
+    private Image? qrBurda;
+    private void AlPintarPortada(object? sender, PaintEventArgs e)
+    {
+        e.Graphics.Clear(Tema.Carbon);
+        var espacio = artePortada.ClientRectangle;
+        if (logoBurda is not null)
+            MarcaBurda.Dibujar(e.Graphics, logoBurda, new Rectangle(16, 12, Math.Max(1, espacio.Width - 32), Math.Max(1, espacio.Height - 122)));
+        else TextRenderer.DrawText(e.Graphics, "BURDABITES", Tema.Precio, espacio, Tema.Amarillo,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        if (qrBurda is not null)
+        {
+            var areaQr = new Rectangle(Math.Max(0, espacio.Width / 2 - 44), espacio.Height - 100, 88, 88);
+            e.Graphics.FillRectangle(Brushes.White, Rectangle.Inflate(areaQr, 4, 4));
+            MarcaBurda.Dibujar(e.Graphics, qrBurda, areaQr);
+        }
+    }
     private string modalidad = Tienda.Modalidades[0];
     private string observaciones = "";
+    private Cliente[] clientesPedido = [];
 
     public FormularioPrincipal()
     {
@@ -39,13 +55,24 @@ public partial class FormularioPrincipal : Form
         vistaCarrito.AlVaciar += AlVaciar;
         vistaCarrito.AlConfirmar += AlConfirmar;
         vistaCarrito.AlAbandonar += AlAbandonar;
+        vistaCarrito.cliente.SelectionChangeCommitted += (_, _) =>
+            vistaCarrito.telefono.Text = clientesPedido.FirstOrDefault(c => c.Nombre == vistaCarrito.cliente.Text)?.Telefono ?? "";
         vistaSeguimiento.AlConsultar += AlConsultar;
     }
 
     public FormularioPrincipal(Tienda tienda) : this()
     {
         this.tienda = tienda;
-        contacto.Text = Environment.GetEnvironmentVariable("BURGERBITE_CONTACTO") ?? contacto.Text;
+        logoBurda = MarcaBurda.Cargar("logo-original.jpg");
+        qrBurda = MarcaBurda.Cargar("qr-redes.png");
+        Disposed += (_, _) => { logoBurda?.Dispose(); qrBurda?.Dispose(); };
+        ActualizarContacto();
+    }
+
+    private void ActualizarContacto()
+    {
+        string dato = tienda.Configuracion().Contacto;
+        contacto.Text = string.IsNullOrWhiteSpace(dato) ? "Contacto pendiente de configurar" : dato;
     }
 
     private void AlMostrar(object? sender, EventArgs e)
@@ -93,12 +120,12 @@ public partial class FormularioPrincipal : Form
     {
         if (vistaMenu.tarjetas.IsDisposed) return;
         int disponible = Math.Max(224, vistaMenu.tarjetas.ClientSize.Width - vistaMenu.tarjetas.Padding.Horizontal);
-        int columnas = Math.Max(1, disponible / 296);
+        int columnas = Math.Max(1, disponible / 260);
         int ancho = Math.Max(224, (disponible - columnas * 16) / columnas);
         foreach (var tarjeta in vistaMenu.tarjetas.Controls.OfType<FlowLayoutPanel>())
         {
             tarjeta.Width = ancho;
-            tarjeta.Height = 366;
+            tarjeta.Height = 332;
             int contenidoAncho = Math.Max(184, ancho - tarjeta.Padding.Horizontal);
             foreach (Control control in tarjeta.Controls)
             {
@@ -114,7 +141,7 @@ public partial class FormularioPrincipal : Form
         comprobando = true;
         try
         {
-            if (tienda.Demostracion) { estado.Text = "Demostración local · Datos de ejemplo"; conexion.Stop(); return; }
+            if (tienda.Demostracion) { estado.Text = "BURDABITES · Catálogo real · Stock y ventas de demostración"; conexion.Stop(); return; }
             estado.Text = "Comprobando conexión con Azure…";
             try { await tienda.Catalogo(); estado.Text = "Azure SQL · Catálogo disponible"; }
             catch (ReglaException) { estado.Text = "Azure SQL · Catálogo no disponible"; }
@@ -162,22 +189,22 @@ public partial class FormularioPrincipal : Form
             var p = item.Producto;
             var tarjeta = new FlowLayoutPanel
             {
-                Width = 266, Height = 352, Margin = new Padding(0, 0, 14, 14), Padding = new Padding(12),
+                Width = 250, Height = 332, Margin = new Padding(0, 0, 14, 14), Padding = new Padding(10),
                 FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Color.White
             };
-            tarjeta.Controls.Add(VisualProducto(p, item.Categoria));
+            var visual = VisualProducto(p, item.Categoria);
+            visual.Height = 86;
+            tarjeta.Controls.Add(visual);
             tarjeta.Controls.Add(new Label { Text = item.Categoria.ToUpperInvariant(),
-                ForeColor = Tema.Carbon, BackColor = Tema.Amarillo, Width = 232, Height = 25 });
-            tarjeta.Controls.Add(new Label { Text = p.Nombre, Font = Tema.Subtitulo, Width = 232, Height = 42, AutoEllipsis = true });
-            tarjeta.Controls.Add(new Label { Text = p.Descripcion, Width = 232, Height = 39, AutoEllipsis = true });
-            var precio = Tema.Texto(item.DescuentoUnitario > 0 ? $"Promoción · ${item.PrecioFinal:F2} (antes ${p.Precio:F2})" : $"${p.Precio:F2}");
-            if (item.DescuentoUnitario > 0) precio.BackColor = Tema.Naranja;
+                ForeColor = Tema.Carbon, BackColor = Tema.Amarillo, Width = 232, Height = 22 });
+            tarjeta.Controls.Add(new Label { Text = p.Nombre, Font = Tema.Subtitulo, Width = 232, Height = 32, AutoEllipsis = true });
+            tarjeta.Controls.Add(new Label { Text = p.Descripcion, Width = 232, Height = 34, AutoEllipsis = true });
+            var precio = new Label { Text = $"${item.PrecioFinal:F2}", Font = Tema.Precio, Height = 36, Width = 232,
+                ForeColor = Tema.Carbon, Margin = new Padding(3, 2, 3, 2) };
             tarjeta.Controls.Add(precio);
-            var disponibilidad = Tema.Texto(p.Stock == 0 ? "Agotado" : "Disponible");
-            disponibilidad.ForeColor = p.Stock == 0 ? Color.FromArgb(124, 26, 36) : Color.FromArgb(20, 83, 45);
-            disponibilidad.Margin = new Padding(3, 0, 8, 4);
-            tarjeta.Controls.Add(disponibilidad);
-            var agregar = Tema.Boton(p.Stock == 0 ? "Agotado" : "Agregar al carrito", () =>
+            tarjeta.Controls.Add(new Label { Text = item.DescuentoUnitario > 0 ? $"Promoción · Antes ${p.Precio:F2}" : "Disponible para pedir",
+                Width = 232, Height = 20, ForeColor = Tema.Secundario, Margin = new Padding(3, 0, 3, 2) });
+            var agregar = Tema.Boton("Agregar al carrito", () =>
             {
                 if (intentoPendiente) { Aviso("Reintenta la confirmación pendiente desde el carrito."); return; }
                 var cantidad = carrito.GetValueOrDefault(p.Id).Cantidad;
@@ -193,7 +220,8 @@ public partial class FormularioPrincipal : Form
             Tema.Estilizar(tarjeta);
             vistaMenu.tarjetas.Controls.Add(tarjeta);
         }
-        if (vistaMenu.tarjetas.Controls.Count == 0) vistaMenu.tarjetas.Controls.Add(Tema.Texto("No hay productos que coincidan."));
+        if (vistaMenu.tarjetas.Controls.Count == 0) vistaMenu.tarjetas.Controls.Add(Tema.Texto(
+            catalogo.Count == 0 ? "No hay productos disponibles en este momento." : "No hay productos disponibles que coincidan con la búsqueda."));
         AjustarTarjetas();
     }
 
@@ -203,6 +231,7 @@ public partial class FormularioPrincipal : Form
         {
             string archivo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "BurdaBite", "Imagenes", producto.Imagen);
+            if (!File.Exists(archivo)) archivo = Path.Combine(AppContext.BaseDirectory, "Recursos", "Productos", producto.Imagen);
             try
             {
                 var info = new FileInfo(archivo);
@@ -251,7 +280,7 @@ public partial class FormularioPrincipal : Form
         ActualizarResumen();
         MostrarVista(vistaCarrito);
         Tema.Vaciar(vistaCarrito.lineasCarrito);
-        vistaCarrito.opcionesCarrito.Visible = carrito.Count > 0;
+        vistaCarrito.resumenCarrito.Visible = carrito.Count > 0;
         vistaCarrito.vacioCarrito.Visible = carrito.Count == 0;
         vistaCarrito.Ajustar();
         if (carrito.Count == 0) return;
@@ -290,6 +319,14 @@ public partial class FormularioPrincipal : Form
         if (vistaCarrito.modo.Items.Count == 0) vistaCarrito.modo.Items.AddRange(Tienda.Modalidades.Cast<object>().ToArray());
         vistaCarrito.modo.SelectedItem = modalidad;
         vistaCarrito.modo.Enabled = !intentoPendiente;
+        string nombreCliente = vistaCarrito.cliente.Text;
+        clientesPedido = tienda.ClientesPedido();
+        vistaCarrito.cliente.Items.Clear();
+        vistaCarrito.cliente.Items.Add("Consumidor final");
+        vistaCarrito.cliente.Items.AddRange(clientesPedido.Select(c => c.Nombre).Distinct().Cast<object>().ToArray());
+        vistaCarrito.cliente.Text = string.IsNullOrWhiteSpace(nombreCliente) ? "Consumidor final" : nombreCliente;
+        vistaCarrito.cliente.Enabled = vistaCarrito.telefono.Enabled = vistaCarrito.direccion.Enabled = !intentoPendiente;
+        ActualizarEntrega();
         vistaCarrito.notas.Text = observaciones;
         vistaCarrito.notas.ReadOnly = intentoPendiente;
         vistaCarrito.vaciar.Enabled = !intentoPendiente;
@@ -301,6 +338,12 @@ public partial class FormularioPrincipal : Form
     private void AlCambiarModalidad(object? sender, EventArgs e)
     {
         if (vistaCarrito.modo.SelectedItem is string opcion) modalidad = opcion;
+        ActualizarEntrega();
+    }
+
+    private void ActualizarEntrega()
+    {
+        vistaCarrito.etiquetaDireccion.Visible = vistaCarrito.direccion.Visible = modalidad == "Delivery";
     }
 
     private void AlCambiarNotas(object? sender, EventArgs e) => observaciones = vistaCarrito.notas.Text;
@@ -319,12 +362,17 @@ public partial class FormularioPrincipal : Form
         try
         {
             var resultado = await tienda.Pedir(solicitud, modalidad, observaciones,
-                carrito.Select(x => new CantidadProducto(x.Key, x.Value.Cantidad)));
+                carrito.Select(x => new CantidadProducto(x.Key, x.Value.Cantidad)),
+                new DatosClientePedido(vistaCarrito.cliente.Text.Trim().Equals("Consumidor final", StringComparison.OrdinalIgnoreCase)
+                    ? "" : vistaCarrito.cliente.Text, vistaCarrito.telefono.Text, vistaCarrito.direccion.Text));
             carrito.Clear();
             ActualizarResumen();
             intentoPendiente = false;
             solicitud = Guid.NewGuid();
             observaciones = "";
+            vistaCarrito.cliente.Text = "Consumidor final";
+            vistaCarrito.telefono.Clear();
+            vistaCarrito.direccion.Clear();
             Seguimiento(resultado);
         }
         catch { intentoPendiente = false; Carrito(); throw; }
@@ -371,6 +419,8 @@ public partial class FormularioPrincipal : Form
         if (login.ShowDialog(this) != DialogResult.OK) return;
         try { using var panel = new FormularioAdministracion(administracion); panel.ShowDialog(this); }
         finally { administracion.Salir(); }
+        ActualizarContacto();
+        if (vistaMenu.Visible) await MostrarMenu();
     }
 
     private void MostrarVista(Control vista)
@@ -387,7 +437,7 @@ public partial class FormularioPrincipal : Form
         }
         vista.BringToFront();
     }
-    private void Aviso(string mensaje) => MessageBox.Show(this, mensaje, "BurdaBite", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    private void Aviso(string mensaje) => MessageBox.Show(this, mensaje, "BURDABITES", MessageBoxButtons.OK, MessageBoxIcon.Information);
     private async void Ejecutar(Func<Task> accion)
     {
         if (!Enabled) return;

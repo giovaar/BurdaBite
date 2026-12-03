@@ -77,8 +77,8 @@ partial class VistaPedidos
         detalle.MinimumSize = new Size(45, 36);
         detalle.FlatStyle = FlatStyle.Flat;
         detalle.FlatAppearance.BorderSize = 0;
-        detalle.BackColor = Color.FromArgb(255, 183, 3);
-        detalle.ForeColor = Color.FromArgb(23, 23, 23);
+        detalle.BackColor = Color.FromArgb(212, 175, 55);
+        detalle.ForeColor = Color.FromArgb(17, 17, 17);
         detalle.TextAlign = ContentAlignment.MiddleCenter;
         detalle.UseVisualStyleBackColor = false;
         detalle.Padding = new Padding(8, 0, 8, 0);
@@ -92,8 +92,8 @@ partial class VistaPedidos
         avanzar.MinimumSize = new Size(45, 36);
         avanzar.FlatStyle = FlatStyle.Flat;
         avanzar.FlatAppearance.BorderSize = 0;
-        avanzar.BackColor = Color.FromArgb(255, 183, 3);
-        avanzar.ForeColor = Color.FromArgb(23, 23, 23);
+        avanzar.BackColor = Color.FromArgb(212, 175, 55);
+        avanzar.ForeColor = Color.FromArgb(17, 17, 17);
         avanzar.TextAlign = ContentAlignment.MiddleCenter;
         avanzar.UseVisualStyleBackColor = false;
         avanzar.Padding = new Padding(8, 0, 8, 0);
@@ -107,8 +107,8 @@ partial class VistaPedidos
         cancelar.MinimumSize = new Size(45, 36);
         cancelar.FlatStyle = FlatStyle.Flat;
         cancelar.FlatAppearance.BorderSize = 0;
-        cancelar.BackColor = Color.FromArgb(255, 183, 3);
-        cancelar.ForeColor = Color.FromArgb(23, 23, 23);
+        cancelar.BackColor = Color.FromArgb(212, 175, 55);
+        cancelar.ForeColor = Color.FromArgb(17, 17, 17);
         cancelar.TextAlign = ContentAlignment.MiddleCenter;
         cancelar.UseVisualStyleBackColor = false;
         cancelar.Padding = new Padding(8, 0, 8, 0);
@@ -116,14 +116,14 @@ partial class VistaPedidos
         cancelar.Click += AlCancelar;
         
         comprobante.Name = "comprobante";
-        comprobante.Text = "Comprobante";
+        comprobante.Text = "Imprimir factura";
         comprobante.AutoSize = true;
         comprobante.Size = new Size(125, 36);
         comprobante.MinimumSize = new Size(45, 36);
         comprobante.FlatStyle = FlatStyle.Flat;
         comprobante.FlatAppearance.BorderSize = 0;
-        comprobante.BackColor = Color.FromArgb(255, 183, 3);
-        comprobante.ForeColor = Color.FromArgb(23, 23, 23);
+        comprobante.BackColor = Color.FromArgb(212, 175, 55);
+        comprobante.ForeColor = Color.FromArgb(17, 17, 17);
         comprobante.TextAlign = ContentAlignment.MiddleCenter;
         comprobante.UseVisualStyleBackColor = false;
         comprobante.Padding = new Padding(8, 0, 8, 0);
@@ -133,7 +133,7 @@ partial class VistaPedidos
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);
-        BackColor = Color.FromArgb(255, 248, 239);
+        BackColor = Color.FromArgb(242, 237, 228);
         Size = new Size(930, 550);
         Name = "VistaPedidos";
         Controls.Add(tabla);

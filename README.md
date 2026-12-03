@@ -1,4 +1,4 @@
-﻿# BurdaBite
+# BurdaBite
 
 Sistema de escritorio para un restaurante venezolano de comida rápida. Proyecto final de Herramientas de Programación Aplicada III, Universidad Tecnológica de Panamá. Equipo de Giovanny, Néstor, David y Luis.
 
@@ -50,7 +50,7 @@ dotnet run --project BurdaBite.Tests --no-build -c Debug -p:TargetPlatformDispla
 dotnet run --project BurdaBite.Tests --no-build -c Release -p:TargetPlatformDisplayName=Windows
 ```
 
-El ejecutable de pruebas reporta los 16 casos automatizados. Después de compilar, verifica también la estructura y el comportamiento geométrico de los 6 Forms y 20 UserControls:
+El ejecutable de pruebas reporta 26 casos automatizados. Después de compilar, verifica también filtros combinados, reposición, reactivación, gráfico de unidades, confirmación fija del carrito, estructura y comportamiento geométrico de los 6 Forms y 20 UserControls:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Documentacion/Verificar_Interfaz.ps1 -Configuracion Debug
@@ -66,6 +66,20 @@ dotnet run --project BurdaBite.Presentacion --no-build -c Debug -p:TargetPlatfor
 Sin la variable `BURGERBITE_CONNECTION_STRING`, la aplicación abre en **Demostración local**, con datos ficticios y sin conectarse a Azure. Entra en **Administración** para elegir tu usuario y contraseña inicial; utiliza al menos 12 caracteres. En **Configuración → Cargar escenario académico** puedes agregar 40 ventas de aproximadamente 11 semanas y un pedido demorado.
 
 Los datos nuevos se guardan en `%LOCALAPPDATA%\BurdaBite\demo.json`. Ese archivo contiene el verificador de la contraseña y códigos privados de seguimiento: no lo compartas ni lo agregues a Git.
+
+En **Configuración → Cargar 10 clientes y 20 pedidos** puedes agregar otra muestra ficticia, independiente del escenario académico: Nestor Martinez, Giovanny Arpaia, David Delgado, Luis Chung y seis clientes inventados, con dos pedidos por cliente. Incluye varios productos, descuentos, fechas y estados de pago. Solo se carga una vez y agrega existencias mediante movimientos de inventario; no modifica Azure.
+
+En **Productos** se muestran inicialmente los Disponibles. Puedes consultar aparte Agotados o Deshabilitados, o elegir Todos los productos. **Retirar del catálogo** pide confirmación y conserva el registro; **Reactivar producto** permite recuperarlo. **Reponer existencias** abre la gestión de inventario del producto seleccionado. El menú de pedidos oculta los agotados; al reponer existencias vuelven a aparecer si están activos y su categoría también. Los deshabilitados permanecen ocultos.
+
+En **Estadísticas → Unidades vendidas**, la agrupación inicial por Producto muestra las cantidades del período seleccionado. En **Pedidos → Imprimir factura** puedes revisar el comprobante y elegir impresora, incluido Microsoft Print to PDF si está instalado. La factura indica su carácter no fiscal y el modo de demostración cuando corresponde.
+
+El menú prioriza platos principales y combos antes de bebidas y adicionales, con tarjetas compactas y precios destacados. En **Carrito**, el total y **Confirmar pedido** permanecen fijos mientras se desplazan los datos del pedido. Puedes seleccionar un cliente local o escribir un nombre, o usar **Consumidor final**. **Delivery** exige teléfono y dirección; los datos se conservan en el detalle y la factura. En modo conectado se transportan mediante las observaciones del contrato existente, sin migrar Azure; si el texto es demasiado largo, la aplicación solicita acortarlo.
+
+En **Configuración** puedes guardar contacto, actualización de cocina (5–300 segundos) y alerta de demora (5–240 minutos). Se guardan por estación en `%LOCALAPPDATA%\BurdaBite\configuracion.local.json`; el contacto se refleja al cerrar administración y los tiempos se aplican al guardar. Antes de existir ese archivo se usan los valores de entorno compatibles.
+
+El propietario autorizó el catálogo comercial de 40 productos, diez fotos originales, logo, colores, eslogan, Vía Porras y @burdabites. Al iniciar en demostración local se crea un respaldo y se carga el catálogo una sola vez con **20 unidades ficticias por producto**. Los productos genéricos anteriores se deshabilitan; sus pedidos y datos permanecen. Reiniciar conserva las existencias, el estado de productos y los ajustes posteriores.
+
+Contacto confirmado: **+507 6797-1179**. Horario guardado literalmente: **todos los días de 6:30 p. m. a 11:30 p. m.**, confirmado por el propietario Consulta los [datos autorizados y sus fuentes](Documentacion/14_Propuesta_Datos_Reales.md) y la carpeta `../informacion-local` del espacio compartido. No se modificó Azure ni se inventaron datos fiscales.
 
 ## Configuración independiente de Azure
 
@@ -96,7 +110,7 @@ BurdaBite.Tests → BurdaBite.Negocio y BurdaBite.Entidades
 - `main`: versión funcional y estable.
 - `develop`: integración del trabajo colaborativo.
 - Crea ramas `feature/<descripcion-corta>` desde `develop` para cada cambio.
-- Antes de publicar, actualiza tu rama, compila Debug y Release, ejecuta las 16 pruebas y revisa `git status`.
+- Antes de publicar, actualiza tu rama, compila Debug y Release, ejecuta las 26 pruebas y revisa `git status`.
 - Integra los cambios en `develop` mediante Pull Request y revisión de un compañero. Promueve a `main` únicamente versiones verificadas.
 - No uses `force push`, no publiques secretos y no ejecutes cambios en Azure desde una rama de desarrollo.
 

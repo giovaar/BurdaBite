@@ -7,6 +7,7 @@ public sealed partial class VistaCarrito : UserControl
         InitializeComponent();
         SizeChanged += (_, _) => Ajustar();
         opcionesCarrito.SizeChanged += (_, _) => Ajustar();
+        cierreCarrito.SizeChanged += (_, _) => Ajustar();
         lineasCarrito.SizeChanged += (_, _) => Ajustar();
     }
 
@@ -21,6 +22,16 @@ public sealed partial class VistaCarrito : UserControl
             if (control is Button boton) boton.AutoSize = false;
         }
         subtotales.MaximumSize = new Size(anchoOpciones, 0);
+        int anchoCierre = Math.Max(180, cierreCarrito.ClientSize.Width - cierreCarrito.Padding.Horizontal - 8);
+        foreach (Control control in cierreCarrito.Controls)
+        {
+            if (control is Label etiqueta) etiqueta.MaximumSize = new Size(anchoCierre, 0);
+            else control.Width = anchoCierre;
+        }
+        confirmar.AutoSize = false;
+        confirmar.Height = 46;
+        abandonar.AutoSize = false;
+        abandonar.Height = 36;
 
         int anchoLineas = Math.Max(220, lineasCarrito.ClientSize.Width - lineasCarrito.Padding.Horizontal - 4);
         foreach (var fila in lineasCarrito.Controls.OfType<FlowLayoutPanel>())
