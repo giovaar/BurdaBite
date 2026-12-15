@@ -1,0 +1,32 @@
+OK  Catálogo y separación de permisos
+OK  Configuración de cuenta, hash y bloqueo
+OK  Validación de acceso y diagnóstico local
+OK  Destino SQL local aislado
+OK  Aprovisionamiento académico aislado y hash con sal
+OK  Promociones, stock, idempotencia y seguimiento
+OK  Pagos, cocina, informes y metas
+OK  Cancelación, devolución y alertas
+OK  Importación transaccional y exportación segura
+OK  Persistencia y cierre de sesión
+OK  Ajustes de inventario y auditoría persistente
+OK  Pedidos simultáneos y referencia de pago única
+OK  Escenario comercial completo, idempotente y alertas de demora
+OK  Escenario comercial conserva la hora de Panamá
+OK  Escenario comercial genera referencias de pago únicas
+OK  Informes rechazan agrupaciones desconocidas
+OK  CSV con encabezado mal formado devuelve error de negocio
+OK  Transiciones de cocina validan el motivo sin persistir cambios
+OK  Diagnóstico y separación de conexiones
+OK  Retirar, agotar, reactivar y reponer conserva los pedidos
+OK  Diez clientes con veinte pedidos, pagos e inventario coherentes
+OK  Unidades por producto excluyen cancelados y conservan ventas de retirados
+OK  Factura conserva cliente, detalle, descuentos, total y datos históricos
+OK  Configuración requiere sesión, persiste y modifica las alertas
+OK  Cliente opcional y Delivery completo sin duplicar en reintentos
+OK  Datos de entrega conservan el contrato de observaciones y sus límites
+OK  Menú presenta platos y combos antes que bebidas y adicionales
+OK  Catálogo real conserva historial, crea respaldo y no repone stock al reiniciar
+OK  Perfil y precios comerciales coinciden con los datos autorizados
+OK  Archivado reversible conserva pedido, pagos e informes
+OK  LocalDB: acceso, CRUD, siete herramientas, pedido y archivado
+31 pruebas aprobadas.

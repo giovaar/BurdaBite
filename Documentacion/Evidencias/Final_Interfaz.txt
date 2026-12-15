@@ -1,0 +1,4 @@
+Menú y tarjetas: texto y navegación comprobados al cambiar entre cinco tamaños.
+Configuracion local aplicada al formulario y al temporizador: correcta.
+Filtros combinados, reactivación, reposición y gráfico de unidades: correctos.
+Forms=6; UserControls=20; escenarios geométricos=312; combinaciones de contraste=4

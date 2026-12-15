@@ -14,28 +14,91 @@ public sealed partial class Administracion
         return fecha >= inicio.Date && fecha <= fin.Date;
     }
 
-    public Venta[] Ventas(DateTime inicio, DateTime fin, string agrupar) => Leer(d => AgruparVentas(d, inicio, fin, agrupar));
+    public Venta[] Ventas(DateTime inicio, DateTime fin, string agrupar) => VentasConDesglose(inicio, fin, agrupar).Serie;
 
-    private static Venta[] AgruparVentas(EstadoDemo d, DateTime inicio, DateTime fin, string agrupar)
+    public (Venta[] Serie, bool Estimado, bool Incompleto) VentasConDesglose(DateTime inicio, DateTime fin, string agrupar)
+        => Leer(d => AgruparVentas(d, inicio, fin, agrupar));
+
+    public (Venta[] Serie, decimal NetoAnterior, bool Estimado, bool Incompleto) Evolucion(
+        DateTime inicio, DateTime fin, string intervalo, int producto, string categoria) => Leer(d =>
+    {
+        inicio = inicio.Date;
+        fin = fin.Date;
+        Reglas.Exigir(inicio <= fin && intervalo is "Día" or "Semana" or "Mes", "Revisa el período y la agrupación.");
+        var anterior = inicio.AddDays(-(fin - inicio).Days - 1);
+        var filas = new List<(DateTime Fecha, Venta Venta)>();
+        bool filtrar = producto != 0 || categoria.Length > 0;
+        bool estimado = false, incompleto = false;
+        foreach (var pedido in d.Pedidos.Where(p => p.Estado != "Cancelado" && Periodo(p.Fecha, anterior, fin)))
+        {
+            var fecha = FechaPanama.Local(pedido.Fecha).Date;
+            var detalle = filtrar ? Desglosar(pedido) : (pedido.Lineas, false);
+            if (detalle.Item1.Length == 0 && filtrar)
+            {
+                incompleto = true;
+                continue;
+            }
+            var lineas = detalle.Item1.Where(l => (producto == 0 || l.IdProducto == producto)
+                && (categoria.Length == 0 || l.Categoria == categoria)).ToArray();
+            if (filtrar && lineas.Length == 0) continue;
+            estimado |= detalle.Item2;
+            var bruto = filtrar ? lineas.Sum(l => l.Subtotal) : pedido.Subtotal;
+            var descuento = filtrar ? lineas.Sum(l => l.Descuento) : pedido.Descuento;
+            var periodo = intervalo switch
+            {
+                "Semana" => fecha.AddDays(-((int)fecha.DayOfWeek + 6) % 7),
+                "Mes" => new DateTime(fecha.Year, fecha.Month, 1),
+                _ => fecha
+            };
+            filas.Add((fecha, new Venta(periodo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), 1,
+                lineas.Sum(l => l.Cantidad), bruto, descuento, bruto - descuento, filtrar ? 0 : pedido.Cobrado)));
+        }
+        var serie = filas.Where(x => x.Fecha >= inicio).Select(x => x.Venta).GroupBy(v => v.Grupo)
+            .OrderBy(g => g.Key).Select(g => new Venta(g.Key, g.Count(), g.Sum(v => v.Unidades),
+                g.Sum(v => v.Bruto), g.Sum(v => v.Descuento), g.Sum(v => v.Neto), g.Sum(v => v.Cobrado))).ToArray();
+        return (serie, filas.Where(x => x.Fecha < inicio).Sum(x => x.Venta.Neto), estimado, incompleto);
+    });
+
+    private static (LineaPedido[] Lineas, bool Estimado) Desglosar(Pedido p)
+    {
+        if (p.Lineas.Length == 0 || p.Lineas.Sum(l => l.Subtotal) != p.Subtotal ||
+            p.Descuento < 0 || p.Descuento > p.Subtotal ||
+            p.Lineas.Any(l => l.Subtotal < 0 || l.Descuento < 0 || l.Descuento > l.Subtotal))
+            return ([], false);
+        decimal registrado = p.Lineas.Sum(l => l.Descuento);
+        if (registrado == p.Descuento) return (p.Lineas, false);
+        if (p.DescuentoPorLineaDisponible || registrado > p.Descuento) return ([], false);
+
+        // Un descuento histórico de cabecera no se reparte arbitrariamente entre productos.
+        // Se conservan unidades y bruto; la interfaz identifica que el neto por producto no es exacto.
+        return (p.Lineas.Select(l => l with { Descuento = 0 }).ToArray(), true);
+    }
+
+    private static (Venta[] Serie, bool Estimado, bool Incompleto) AgruparVentas(
+        EstadoDemo d, DateTime inicio, DateTime fin, string agrupar)
     {
         Reglas.Exigir(inicio.Date <= fin.Date, "El periodo de consulta no es válido.");
         Reglas.Exigir(agrupar is "Fecha" or "Producto" or "Categoría" or "Modalidad", "Selecciona una agrupación válida.");
         var pedidos = d.Pedidos.Where(p => p.Estado != "Cancelado" && Periodo(p.Fecha, inicio, fin)).ToArray();
         if (agrupar is "Producto" or "Categoría")
         {
-            Reglas.Exigir(pedidos.All(p => p.DescuentoPorLineaDisponible),
-                "Este período incluye descuentos históricos sin detalle por producto. Consulta el total por fecha o modalidad.");
-            return pedidos.SelectMany(p => p.Lineas.Select(l => (p.Id, Linea: l)))
+            var detalle = pedidos.Select(p => (Pedido: p, Desglose: Desglosar(p))).ToArray();
+            var sinDetalle = detalle.Where(x => x.Desglose.Lineas.Length == 0).Select(x => x.Pedido).ToArray();
+            var serie = detalle.SelectMany(p => p.Desglose.Lineas.Select(l => (p.Pedido.Id, Linea: l)))
                 .GroupBy(x => agrupar == "Producto" ? x.Linea.Producto : x.Linea.Categoria)
                 .Select(g => new Venta(g.Key, g.Select(x => x.Id).Distinct().Count(), g.Sum(x => x.Linea.Cantidad),
                     g.Sum(x => x.Linea.Subtotal), g.Sum(x => x.Linea.Descuento),
-                    g.Sum(x => x.Linea.Subtotal - x.Linea.Descuento), 0)).OrderByDescending(x => x.Neto).ToArray();
+                    g.Sum(x => x.Linea.Subtotal - x.Linea.Descuento), 0)).OrderByDescending(x => x.Neto).ToList();
+            if (sinDetalle.Length > 0)
+                serie.Add(new Venta("Sin desglose conciliable", sinDetalle.Length, sinDetalle.Sum(p => p.Lineas.Sum(l => l.Cantidad)),
+                    sinDetalle.Sum(p => p.Subtotal), sinDetalle.Sum(p => p.Descuento), sinDetalle.Sum(p => p.Total), 0));
+            return (serie.ToArray(), detalle.Any(x => x.Desglose.Estimado), sinDetalle.Length > 0);
         }
 
-        return pedidos.GroupBy(p => agrupar == "Modalidad" ? p.Modalidad : FechaPanama.Local(p.Fecha).ToString("yyyy-MM-dd"))
+        return (pedidos.GroupBy(p => agrupar == "Modalidad" ? p.Modalidad : FechaPanama.Local(p.Fecha).ToString("yyyy-MM-dd"))
             .Select(g => new Venta(g.Key, g.Count(), g.Sum(p => p.Lineas.Sum(l => l.Cantidad)),
                 g.Sum(p => p.Subtotal), g.Sum(p => p.Descuento), g.Sum(p => p.Total), g.Sum(p => p.Cobrado)))
-            .OrderBy(x => x.Grupo).ToArray();
+            .OrderBy(x => x.Grupo).ToArray(), false, false);
     }
 
     public Venta[] Cobros(DateTime inicio, DateTime fin) => Leer(d =>
@@ -60,15 +123,15 @@ public sealed partial class Administracion
     private static Producto[] CalcularAlertasStock(EstadoDemo d) => d.Productos.Where(p => p.Activo && p.Stock <= p.StockMinimo)
         .OrderBy(p => p.Stock).ToArray();
 
-    public (Pedido[] Pedidos, Venta[] Ventas, Venta[] Destacados, Producto[] Stock, Cumplimiento[] Metas, bool Desglose)
+    public (Pedido[] Pedidos, Venta[] Ventas, Venta[] Destacados, Producto[] Stock, Cumplimiento[] Metas, bool Estimado, bool Incompleto)
         Resumen(DateTime hoy) => Leer(d =>
     {
         var inicio = hoy.AddDays(-6);
-        bool desglose = d.Pedidos.All(p => p.Estado == "Cancelado" || p.DescuentoPorLineaDisponible ||
-            !Periodo(p.Fecha, inicio, hoy));
-        return (d.Pedidos.ToArray(), AgruparVentas(d, inicio, hoy, "Fecha"),
-            desglose ? AgruparVentas(d, inicio, hoy, "Producto").Take(5).ToArray() : Array.Empty<Venta>(),
-            CalcularAlertasStock(d), CalcularMetas(d), desglose);
+        var destacados = AgruparVentas(d, inicio, hoy, "Producto");
+        var productos = destacados.Serie.AsEnumerable();
+        if (destacados.Incompleto) productos = productos.SkipLast(1);
+        return (d.Pedidos.ToArray(), AgruparVentas(d, inicio, hoy, "Fecha").Serie, productos.Take(5).ToArray(),
+            CalcularAlertasStock(d), CalcularMetas(d), destacados.Estimado, destacados.Incompleto);
     });
 
     public Pedido[] Demorados() => Leer(d =>
@@ -114,13 +177,20 @@ public sealed partial class Administracion
         return productos.ToArray();
     }
 
-    public void ExportarCsv(string ruta, IEnumerable<Venta> ventas)
+    public void ExportarCsv(string ruta, IEnumerable<Venta> ventas, bool descuentosNoDistribuibles = false)
     {
         Autorizar();
         using var archivo = new StreamWriter(ruta, false, new UTF8Encoding(true));
-        archivo.WriteLine("Grupo,Pedidos,Unidades,Bruto,Descuento,Neto,Cobrado");
+        archivo.WriteLine(descuentosNoDistribuibles
+            ? "Grupo,Pedidos,Unidades,Bruto,Descuento,Neto,Cobrado,Observacion"
+            : "Grupo,Pedidos,Unidades,Bruto,Descuento,Neto,Cobrado");
         foreach (var venta in ventas)
-            archivo.WriteLine(FormattableString.Invariant($"{Celda(venta.Grupo)},{venta.Pedidos},{venta.Unidades},{venta.Bruto:0.00},{venta.Descuento:0.00},{venta.Neto:0.00},{venta.Cobrado:0.00}"));
+        {
+            string neto = descuentosNoDistribuibles ? "" : venta.Neto.ToString("0.00", CultureInfo.InvariantCulture);
+            string observacion = descuentosNoDistribuibles
+                ? ",\"Neto por producto no disponible: descuento de cabecera no distribuido\"" : "";
+            archivo.WriteLine(FormattableString.Invariant($"{Celda(venta.Grupo)},{venta.Pedidos},{venta.Unidades},{venta.Bruto:0.00},{venta.Descuento:0.00},{neto},{venta.Cobrado:0.00}") + observacion);
+        }
     }
 
     private static string Celda(string texto)

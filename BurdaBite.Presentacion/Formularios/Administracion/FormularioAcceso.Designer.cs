@@ -15,6 +15,7 @@ partial class FormularioAcceso
     private TextBox clave = null!;
     private CheckBox mostrar = null!;
     private Button entrar = null!;
+    private Button crear = null!;
 
     private Label entorno = null!;
     private Label validacion = null!;
@@ -33,6 +34,7 @@ partial class FormularioAcceso
         clave = new TextBox();
         mostrar = new CheckBox();
         entrar = new Button();
+        crear = new Button();
         SuspendLayout();
         panel.SuspendLayout();
         cabecera.SuspendLayout();
@@ -42,7 +44,7 @@ partial class FormularioAcceso
         panel.WrapContents = false;
         panel.Dock = DockStyle.Fill;
         panel.AutoScroll = true;
-        panel.Padding = new Padding(32, 24, 28, 22);
+        panel.Padding = new Padding(24, 14, 24, 12);
         panel.Controls.Add(instruccion);
         entorno = new Label();
         entorno.Name = "entorno";
@@ -63,6 +65,7 @@ partial class FormularioAcceso
         validacion.ForeColor = Color.FromArgb(124, 26, 36);
         validacion.Margin = new Padding(3, 4, 3, 4);
         panel.Controls.Add(validacion);
+        panel.Controls.Add(crear);
         panel.Controls.Add(entrar);
         regresar = new Button();
         regresar.Name = "regresar";
@@ -78,16 +81,16 @@ partial class FormularioAcceso
 
         cabecera.Name = "cabecera";
         cabecera.Dock = DockStyle.Top;
-        cabecera.Height = 116;
+        cabecera.Height = 100;
         cabecera.BackColor = Color.FromArgb(17, 17, 17);
         cabecera.Controls.Add(titulo);
         cabecera.Controls.Add(descripcionAcceso);
 
         descripcionAcceso.Name = "descripcionAcceso";
-        descripcionAcceso.Text = "Gestión comercial, pedidos y cocina";
+        descripcionAcceso.Text = "Acceso del equipo";
         descripcionAcceso.AutoSize = true;
         descripcionAcceso.ForeColor = Color.White;
-        descripcionAcceso.Location = new Point(34, 72);
+        descripcionAcceso.Location = new Point(34, 65);
 
         instruccion.Name = "instruccion";
         instruccion.Text = "Ingresa con tu cuenta autorizada para continuar.";
@@ -97,7 +100,7 @@ partial class FormularioAcceso
         instruccion.Margin = new Padding(3, 0, 3, 4);
         
         titulo.Name = "titulo";
-        titulo.Text = "BURDABITE";
+        titulo.Text = "BurdaBite";
         titulo.AutoSize = true;
         titulo.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
         titulo.ForeColor = Color.FromArgb(212, 175, 55);
@@ -132,11 +135,11 @@ partial class FormularioAcceso
         mostrar.CheckedChanged += AlMostrarClave;
         
         entrar.Name = "entrar";
-        entrar.Text = "Entrar";
+        entrar.Text = "Iniciar sesión";
         entrar.AutoSize = false;
         entrar.Width = 340;
-        entrar.Margin = new Padding(3, 12, 3, 8);
-        entrar.Size = new Size(125, 36);
+        entrar.Margin = new Padding(3, 4, 3, 4);
+        entrar.Size = new Size(340, 44);
         entrar.MinimumSize = new Size(180, 44);
         entrar.FlatStyle = FlatStyle.Flat;
         entrar.FlatAppearance.BorderSize = 0;
@@ -147,12 +150,25 @@ partial class FormularioAcceso
         entrar.Padding = new Padding(8, 0, 8, 0);
         entrar.Cursor = Cursors.Hand;
         entrar.Click += AlEntrar;
+        crear.Name = "crear";
+        crear.Text = "Crear cuenta local";
+        crear.Size = new Size(340, 44);
+        crear.MinimumSize = new Size(180, 44);
+        crear.Margin = new Padding(3, 4, 3, 4);
+        crear.FlatStyle = FlatStyle.Flat;
+        crear.FlatAppearance.BorderSize = 0;
+        crear.BackColor = Color.FromArgb(212, 175, 55);
+        crear.ForeColor = Color.FromArgb(17, 17, 17);
+        crear.UseVisualStyleBackColor = false;
+        crear.Cursor = Cursors.Hand;
+        crear.Visible = false;
+        crear.Click += AlCrear;
         
-        AutoScaleDimensions = new SizeF(7F, 17F);
-        AutoScaleMode = AutoScaleMode.Font;
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 10F);
         BackColor = Color.FromArgb(242, 237, 228);
-        ClientSize = new Size(440, 500);
+        ClientSize = new Size(460, 590);
         MinimumSize = new Size(440, 520);
         StartPosition = FormStartPosition.CenterParent;
         Text = "Acceso administrativo";

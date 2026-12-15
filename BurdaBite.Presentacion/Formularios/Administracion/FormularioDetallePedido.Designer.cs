@@ -13,6 +13,7 @@ partial class FormularioDetallePedido
     private Button registrar = null!;
     private Button confirmar = null!;
     private Button anular = null!;
+    private Button cerrar = null!;
 
     private void InitializeComponent()
     {
@@ -25,6 +26,7 @@ partial class FormularioDetallePedido
         registrar = new Button();
         confirmar = new Button();
         anular = new Button();
+        cerrar = new Button();
         SuspendLayout();
         tabs.SuspendLayout();
         barra.SuspendLayout();
@@ -43,13 +45,14 @@ partial class FormularioDetallePedido
         barra.Controls.Add(registrar);
         barra.Controls.Add(confirmar);
         barra.Controls.Add(anular);
+        barra.Controls.Add(cerrar);
         
         notas.Name = "notas";
         notas.Text = "Resumen del pedido";
-        notas.AutoSize = false;
+        notas.AutoSize = true;
         notas.Dock = DockStyle.Top;
-        notas.Height = 54;
-        notas.Padding = new Padding(8, 4, 8, 0);
+        notas.MaximumSize = new Size(780, 0);
+        notas.Padding = new Padding(8, 6, 8, 8);
         
         lineas.Name = "lineas";
         lineas.Text = "Productos";
@@ -108,6 +111,15 @@ partial class FormularioDetallePedido
         anular.Cursor = Cursors.Hand;
         anular.Click += AlAnular;
         
+        cerrar.Name = "cerrar";
+        cerrar.Text = "Cerrar";
+        cerrar.AutoSize = true;
+        cerrar.MinimumSize = new Size(90, 36);
+        cerrar.FlatStyle = FlatStyle.Flat;
+        cerrar.BackColor = Color.White;
+        cerrar.DialogResult = DialogResult.Cancel;
+        CancelButton = cerrar;
+
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Font = new Font("Segoe UI", 10F);

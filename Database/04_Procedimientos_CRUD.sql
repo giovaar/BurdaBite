@@ -1,4 +1,8 @@
-﻿-- Propuesta nueva para una base reconstruida. Contrastar con el catálogo remoto antes de migrar.
+-- Propuesta nueva para una base reconstruida. Contrastar con el catálogo remoto antes de migrar.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- Registrar, consultar, editar y administrar la baja lógica de Categoria.
 CREATE OR ALTER PROCEDURE dbo.sp_Categoria_Registrar
     @Nombre NVARCHAR(80),

@@ -1,3 +1,12 @@
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+
 -- Escenario ficticio y opcional. Ejecutar únicamente en una base desechable.
 IF CONVERT(INT, SERVERPROPERTY('EngineEdition')) IN (5, 8) OR DB_NAME() NOT LIKE N'BurgerBite[_]Demo%' OR EXISTS (SELECT 1 FROM dbo.Producto)
     THROW 50701, N'Usa una base BurgerBite_Demo vacía.', 1;
@@ -22,7 +31,17 @@ BEGIN TRY
     SELECT c.IdCategoria, CONCAT(N'DEMO-', a.Numero), a.Producto, N'Producto ficticio', a.Precio,
         CASE WHEN a.Numero = 10 THEN 0 ELSE 30 END
     FROM @Catalogo AS a JOIN dbo.Categoria AS c ON c.Nombre = a.Categoria;
-    INSERT dbo.Cliente (Nombre) SELECT CONCAT(N'Cliente ficticio ', Numero) FROM @Catalogo;
+    INSERT dbo.Cliente (Nombre, Telefono, Correo, Activo) VALUES
+        (N'Carlos Mendoza', N'6000-1001', N'carlos.mendoza@example.com', 1),
+        (N'María González', N'6000-1002', N'maria.gonzalez@example.com', 1),
+        (N'José Rodríguez', N'6000-1003', N'jose.rodriguez@example.com', 0),
+        (N'Ana Torres', N'6000-1004', N'ana.torres@example.com', 1),
+        (N'Cliente Demostración 04', N'+507 0000-0004', N'cliente04@example.com', 1),
+        (N'Sofía Pérez', N'6000-1006', N'sofia.perez@example.com', 1),
+        (N'Cliente Demostración 03', N'+507 0000-0003', N'cliente03@example.com', 1),
+        (N'Valeria Rojas', N'6000-1008', N'valeria.rojas@example.com', 0),
+        (N'Cliente Demostración 01', N'+507 0000-0001', N'cliente01@example.com', 1),
+        (N'Cliente Demostración 02', N'+507 0000-0002', N'cliente02@example.com', 1);
 
     -- Cuarenta movimientos fechados con pedido, detalle, pago e historial.
     DECLARE @Numero INT = 1, @Fecha DATETIME2, @IdPedido INT, @IdProducto INT, @Precio DECIMAL(10,2);

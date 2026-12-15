@@ -14,6 +14,10 @@ public sealed partial class Administracion
     private readonly AlmacenConfiguracion ajustes;
     private int usuarioAzure;
     public bool Demostracion => azure is null;
+    public bool SqlLocal => azure?.SqlLocal == true;
+    public string Origen => Demostracion ? "Demostración local" : SqlLocal ? "SQL Server LocalDB" : "Azure SQL";
+    public string Destino => Demostracion ? "Demostración JSON · Archivo local" : $"{Origen} · {azure!.Destino}";
+    public Task<string> ProbarConexion() => azure?.ProbarConexion() ?? Task.FromResult("Demostración activa");
     private bool sesion;
     private int intentos;
     private DateTime bloqueoHasta;
@@ -39,22 +43,47 @@ public sealed partial class Administracion
         AzureAdministracion datos;
         try { datos = new AzureAdministracion(conexion); }
         catch (ArgumentException) { throw new ReglaException("Revisa la conexión de aprovisionamiento."); }
-        ValidarCuentaInicial(usuario, clave);
+        ValidarCuentaInicial(usuario, clave, datos.SqlLocal ? 5 : 12);
         var sal = RandomNumberGenerator.GetBytes(32);
-        datos.CrearAdministradorInicial(HashUsuario(usuario), Derivar(clave, sal), sal);
+        if (datos.SqlLocal) datos.CrearCuentaLocal(HashUsuario(usuario), Derivar(clave, sal), sal);
+        else datos.CrearAdministradorInicial(HashUsuario(usuario), Derivar(clave, sal), sal);
     }
 
-    private static void ValidarCuentaInicial(string usuario, string clave)
+    public static string? ValidarCredenciales(string usuario, string clave, bool nuevaCuenta, int minimo = 5)
     {
-        Reglas.Texto(usuario, 100);
-        Reglas.Texto(clave, 256);
-        Reglas.Exigir(clave.Length >= 12, "Usa una contraseña de al menos 12 caracteres.");
+        if (string.IsNullOrWhiteSpace(usuario)) return "Ingresa un nombre de usuario.";
+        if (usuario.Length > 100) return "El usuario no puede superar 100 caracteres.";
+        if (string.IsNullOrWhiteSpace(clave)) return "Ingresa una contraseña.";
+        if (clave.Length > 256) return "La contraseña no puede superar 256 caracteres.";
+        if (nuevaCuenta && clave.Length < minimo) return $"Usa una contraseña de al menos {minimo} caracteres.";
+        return null;
+    }
+
+    private static void ValidarCuentaInicial(string usuario, string clave, int minimo = 5)
+    {
+        var error = ValidarCredenciales(usuario, clave, true, minimo);
+        if (error is not null) throw new ReglaException(error);
     }
 
     public void Inicializar(string usuario, string clave)
     {
         Reglas.Exigir(Demostracion, "La cuenta de Azure se configura mediante el aprovisionamiento autorizado.");
-        ValidarCuentaInicial(usuario, clave);
+        ValidarCuentaInicial(usuario, clave, 12);
+        InicializarLocal(usuario, clave);
+    }
+
+    public void AprovisionarDemo(string usuario, string clave)
+    {
+        Reglas.Exigir(Demostracion, "La cuenta de Azure se configura mediante el aprovisionamiento autorizado.");
+        Reglas.Texto(usuario, 100);
+        Reglas.Texto(clave, 256);
+        Reglas.Exigir(clave.Length == 5 && clave.All(char.IsAsciiDigit),
+            "La cuenta académica de demostración requiere exactamente cinco dígitos.");
+        InicializarLocal(usuario, clave);
+    }
+
+    private void InicializarLocal(string usuario, string clave)
+    {
         var sal = RandomNumberGenerator.GetBytes(32);
         almacen!.Cambiar(d =>
         {
@@ -68,8 +97,8 @@ public sealed partial class Administracion
     {
         sesion = false;
         Reglas.Exigir(DateTime.UtcNow >= bloqueoHasta, "Espera 30 segundos antes de volver a intentar.");
-        Reglas.Texto(usuario, 100);
-        Reglas.Texto(clave, 256);
+        var error = ValidarCredenciales(usuario, clave, false);
+        if (error is not null) throw new ReglaException(error);
         var usuarioHash = HashUsuario(usuario);
         bool accesoValido;
         if (azure is not null)
@@ -272,6 +301,14 @@ public sealed partial class Administracion
             Estado = nuevo, Historial = [.. p.Historial, new(nuevo, DateTime.UtcNow, motivo)]
         });
     }, a => a.EstadoPedido(id, anterior, nuevo, motivo, usuarioAzure));
+
+    public void Archivar(int id, bool archivar) => Cambiar(d =>
+    {
+        var p = BuscarPedido(d, id);
+        Reglas.Exigir(p.Estado is "Entregado" or "Cancelado", "El pedido todavía requiere atención.");
+        Reglas.Exigir(p.Archivado != archivar, "La lista de pedidos ha cambiado. Actualízala.");
+        Guardar(d.Pedidos, id, x => x.Id, _ => p with { Archivado = archivar });
+    }, a => a.Archivar(id, archivar, usuarioAzure), archivar ? "Archivar pedido" : "Restaurar pedido");
 
     private static Pedido BuscarPedido(EstadoDemo d, int id) =>
         d.Pedidos.Find(x => x.Id == id) ?? throw new ReglaException("El pedido no existe.");

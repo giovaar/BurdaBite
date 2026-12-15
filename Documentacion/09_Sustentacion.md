@@ -1,12 +1,14 @@
 # Guía de sustentación
 
+Copia pública. Autoría del equipo BurdaBite, Universidad Tecnológica de Panamá.
+
 La cátedra asigna **diez minutos en total para presentación y demostración**, seguidos de cinco minutos de preguntas. Todos los integrantes presentan brevemente, explican su parte declarada y pueden recibir una pregunta al azar sobre otra parte. La evaluación de explicación y respuesta es individual.
 
 El guion de diapositivas está en `12_Borrador_Presentacion.md`. Antes de exponer, confirmar el origen de datos, resolver las diferencias estructurales señaladas en la matriz y ensayar con el equipo completo. Una captura sirve de apoyo en las diapositivas, pero **no sustituye la demostración en vivo**.
 
 ## 1. Preparación obligatoria
 
-- [ ] Resolver con el docente la organización de un proyecto/carpetas y clases por tabla frente a los proyectos actuales, el script SQL único con administrador precalculado y la composición de cinco integrantes.
+- [ ] Resolver con el docente la organización de un proyecto/carpetas y clases por tabla frente a los proyectos actuales y la composición de cinco integrantes. El script SQL único con administrador precalculado ya existe y fue ejecutado en LocalDB.
 - [ ] Completar el Anexo A con contribuciones reales y seleccionar las tres herramientas. Confirmar cuál no fue desarrollada en el Parcial por ningún integrante.
 - [ ] Usar una copia de demostración con datos ficticios; no operar sobre información real ni modificar Azure durante la exposición.
 - [ ] Verificar que el administrador de prueba funciona y entregar sus credenciales en la sección Seguridad del documento final, como exige la cátedra, sin publicarlas en el repositorio.
@@ -121,10 +123,10 @@ El siguiente reparto sirve para organizar la revisión y **no acredita contribuc
 
 | Integrante | Parte propuesta para revisar |
 |---|---|
-| Giovanny | Solución, dependencias, acceso SQL y conexión. |
-| Néstor | Sesiones, pedidos, stock y pagos. |
-| David | Interfaz pública, gestión y cocina. |
-| Luis | CSV, informes, metas, alertas y comprobantes. |
+| Integrante B | Solución, dependencias, acceso SQL y conexión. |
+| Integrante A | Sesiones, pedidos, stock y pagos. |
+| Integrante C | Interfaz pública, gestión y cocina. |
+| Integrante D | CSV, informes, metas, alertas y comprobantes. |
 | [Quinto integrante pendiente] | [PENDIENTE: resolver composición y responsabilidad con el docente]. |
 
 Antes de la defensa, cada integrante debe poder abrir su parte, explicar un método sin leerlo literalmente y responder al menos una pregunta de Presentación, Negocio, Datos, base de datos y herramientas.

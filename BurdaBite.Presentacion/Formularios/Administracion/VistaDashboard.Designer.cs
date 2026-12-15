@@ -5,7 +5,7 @@ namespace BurdaBite.Formularios.Administracion;
 partial class VistaDashboard
 {
     private FlowLayoutPanel panel = null!;
-    private Label resumenOperativo = null!;
+    internal Label resumenOperativo = null!;
     private FlowLayoutPanel accesos = null!;
     internal Button irPedidos = null!;
     internal Button irCocina = null!;
@@ -87,6 +87,7 @@ partial class VistaDashboard
         
         irCocina.Name = "irCocina";
         irCocina.Text = "Abrir cocina";
+        irCocina.Visible = false;
         irCocina.AutoSize = true;
         irCocina.Size = new Size(125, 36);
         irCocina.MinimumSize = new Size(45, 36);
@@ -127,6 +128,7 @@ partial class VistaDashboard
         tituloVentas.Text = "Ventas netas por día · Últimos 7 días";
         tituloVentas.AutoSize = true;
         tituloVentas.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+        tituloVentas.Padding = new Padding(0, 0, 0, 4);
         tituloVentas.Margin = new Padding(3, 8, 3, 6);
         
         ventas.Name = "ventas";

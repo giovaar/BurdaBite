@@ -6,6 +6,8 @@ partial class VistaPedidos
 {
     internal DataGridView tabla = null!;
     private FlowLayoutPanel acciones = null!;
+    internal CheckBox archivados = null!;
+    internal Button archivo = null!;
     internal Button detalle = null!;
     internal Button avanzar = null!;
     internal Button cancelar = null!;
@@ -45,6 +47,10 @@ partial class VistaPedidos
         acciones.WrapContents = true;
         acciones.Dock = DockStyle.Top;
         acciones.AutoSize = true;
+        archivados = new CheckBox { Text = "Ver archivados", AutoSize = true };
+        archivo = new Button { Text = "Archivar", AutoSize = true };
+        acciones.Controls.Add(archivados);
+        acciones.Controls.Add(archivo);
         acciones.Controls.Add(detalle);
         acciones.Controls.Add(avanzar);
         acciones.Controls.Add(cancelar);

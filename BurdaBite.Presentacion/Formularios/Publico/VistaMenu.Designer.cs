@@ -11,6 +11,7 @@ partial class VistaMenu
     private Label descripcionMenu = null!;
     internal TextBox busqueda = null!;
     internal ComboBox categoria = null!;
+    internal CheckBox verNoDisponibles = null!;
 
     private TableLayoutPanel cuerpo = null!;
     private FlowLayoutPanel panelPedido = null!;
@@ -27,6 +28,7 @@ partial class VistaMenu
         descripcionMenu = new Label();
         busqueda = new TextBox();
         categoria = new ComboBox();
+        verNoDisponibles = new CheckBox();
         cuerpo = new TableLayoutPanel();
         panelPedido = new FlowLayoutPanel();
         tituloPedido = new Label();
@@ -95,8 +97,10 @@ partial class VistaMenu
         filtro.Controls.Add(tituloMenu);
         filtro.Controls.Add(descripcionMenu);
         filtro.SetFlowBreak(tituloMenu, true);
+        filtro.SetFlowBreak(descripcionMenu, true);
         filtro.Controls.Add(busqueda);
         filtro.Controls.Add(categoria);
+        filtro.Controls.Add(verNoDisponibles);
         
         carga.Name = "carga";
         carga.Text = "";
@@ -104,7 +108,7 @@ partial class VistaMenu
         carga.Dock = DockStyle.Top;
         
         tituloMenu.Name = "tituloMenu";
-        tituloMenu.Text = "Menú BURDABITES";
+        tituloMenu.Text = "Menú";
         tituloMenu.AutoSize = true;
         tituloMenu.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
         tituloMenu.ForeColor = Color.FromArgb(17, 17, 17);
@@ -115,12 +119,13 @@ partial class VistaMenu
         descripcionMenu.AutoSize = true;
         descripcionMenu.MaximumSize = new Size(360, 0);
         descripcionMenu.ForeColor = Color.FromArgb(75, 85, 99);
-        descripcionMenu.Margin = new Padding(3, 12, 18, 8);
+        descripcionMenu.Margin = new Padding(3, 2, 18, 8);
         
         busqueda.Name = "busqueda";
         busqueda.Size = new Size(240, 30);
         busqueda.Margin = new Padding(3, 6, 10, 4);
         busqueda.PlaceholderText = "Buscar por nombre o código";
+        busqueda.AccessibleName = "Buscar por nombre o código";
         busqueda.TextChanged += EmitirAlFiltrarProductos;
         
         categoria.Name = "categoria";
@@ -129,6 +134,13 @@ partial class VistaMenu
         categoria.DropDownStyle = ComboBoxStyle.DropDownList;
         categoria.AccessibleName = "Filtrar por categoría";
         categoria.SelectedIndexChanged += EmitirAlFiltrarProductos;
+
+        verNoDisponibles.Name = "verNoDisponibles";
+        verNoDisponibles.Text = "Ver no disponibles";
+        verNoDisponibles.AutoSize = true;
+        verNoDisponibles.Checked = true;
+        verNoDisponibles.Margin = new Padding(10, 8, 3, 4);
+        verNoDisponibles.CheckedChanged += EmitirAlFiltrarProductos;
         
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;

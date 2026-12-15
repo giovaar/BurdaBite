@@ -1,4 +1,8 @@
-﻿-- Propuesta nueva. Conserva la forma del carrito utilizada por 08–10.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Propuesta nueva. Conserva la forma del carrito utilizada por 08–10.
 IF TYPE_ID(N'dbo.TipoDetallePedido') IS NULL
     EXEC(N'CREATE TYPE dbo.TipoDetallePedido AS TABLE (
         IdProducto INT NOT NULL PRIMARY KEY, Cantidad INT NOT NULL, Observaciones NVARCHAR(250) NULL)');
@@ -6,7 +10,22 @@ GO
 
 -- Columnas nuevas. NULL distingue el histórico que carece de estos datos.
 IF COL_LENGTH(N'dbo.DetallePedido', N'Descuento') IS NULL
-    ALTER TABLE dbo.DetallePedido ADD Descuento DECIMAL(12,2) NULL CHECK (Descuento >= 0 AND Descuento <= Subtotal);
+    ALTER TABLE dbo.DetallePedido ADD Descuento DECIMAL(12,2) NULL;
+GO
+
+-- La restricción es de tabla porque valida Descuento contra Cantidad y PrecioUnitario.
+-- Se comprueba por separado para permitir reparar una instalación parcial.
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.check_constraints
+    WHERE parent_object_id = OBJECT_ID(N'dbo.DetallePedido')
+      AND name = N'CK_DetallePedido_Descuento'
+)
+    ALTER TABLE dbo.DetallePedido
+        ADD CONSTRAINT CK_DetallePedido_Descuento
+        CHECK (Descuento IS NULL OR (Descuento >= 0 AND Descuento <= CONVERT(DECIMAL(18,2), Cantidad * PrecioUnitario)));
+GO
+
 IF COL_LENGTH(N'dbo.Pago', N'FechaConfirmacion') IS NULL
     ALTER TABLE dbo.Pago ADD FechaConfirmacion DATETIME2 NULL;
 GO

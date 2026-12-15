@@ -12,11 +12,23 @@ public sealed partial class FormularioAdministracion
     private void Pedidos() => ListaPedidos(false);
     private void Pagos() => ListaPedidos(true);
 
-    private void ListaPedidos(bool pagos)
+    private void ListaPedidos(bool pagos, bool archivados = false)
     {
         Encabezado(pagos ? "Pagos" : "Pedidos");
         var vista = new VistaPedidos();
-        var pedidos = admin.Pedidos();
+        var pedidos = admin.Pedidos().Where(p => pagos || p.Archivado == archivados).ToArray();
+        vista.archivados.Visible = vista.archivo.Visible = !pagos;
+        vista.archivados.Checked = archivados;
+        vista.archivo.Text = archivados ? "Restaurar" : "Archivar";
+        vista.archivados.CheckedChanged += (_, _) => Seguro(() => ListaPedidos(false, vista.archivados.Checked));
+        vista.archivo.Click += (_, _) => Seguro(() =>
+        {
+            var pedido = Seleccionado();
+            if (MessageBox.Show(this, $"¿{vista.archivo.Text} el pedido #{pedido.Id}?", "Pedidos",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            admin.Archivar(pedido.Id, !archivados);
+            ListaPedidos(false, archivados);
+        });
         CargarOpciones(vista.estado, ["Todos los estados", .. Tienda.Estados, "Cancelado"]);
         var filas = pedidos.Select(p => new FilaPedido(p.Id, FechaPanama.Local(p.Fecha), p.Cliente, p.Modalidad, p.Estado,
             p.Total, p.Cobrado, Negocio.Administracion.Activo(p) ? Math.Max(0, (int)(DateTime.UtcNow - p.Fecha).TotalMinutes) : null)).ToArray();
@@ -34,6 +46,18 @@ public sealed partial class FormularioAdministracion
         vista.avanzar.Visible = !pagos;
         vista.cancelar.Visible = !pagos;
         vista.comprobante.Visible = !pagos;
+        void ActualizarAcciones()
+        {
+            if (pagos) return;
+            var fila = vista.tabla.CurrentRow?.DataBoundItem as FilaPedido;
+            int paso = fila is null ? -1 : Tienda.Estados.ToList().IndexOf(fila.Estado);
+            bool puedeAvanzar = paso >= 0 && paso < Tienda.Estados.Count - 1;
+            vista.avanzar.Enabled = puedeAvanzar;
+            vista.avanzar.Text = puedeAvanzar ? $"Avanzar a {Tienda.Estados[paso + 1]}" : "Pedido cerrado";
+            vista.cancelar.Enabled = fila is not null && fila.Estado is not ("Entregado" or "Cancelado");
+            vista.detalle.Enabled = vista.comprobante.Enabled = vista.archivo.Enabled = fila is not null;
+        }
+        vista.tabla.SelectionChanged += (_, _) => ActualizarAcciones();
         vista.Detalle += (_, _) => Seguro(() => Detalle(Seleccionado(), pagos));
         if (!pagos)
         {
@@ -49,6 +73,7 @@ public sealed partial class FormularioAdministracion
             vista.Comprobante += (_, _) => Seguro(() => Comprobante(Seleccionado()));
         }
         Mostrar(vista);
+        ActualizarAcciones();
     }
 
     private sealed record FilaPedido(int Numero, DateTime FechaPanama, string Cliente, string Modalidad, string Estado, decimal Total, decimal Cobrado, int? EsperaMinutos);
@@ -161,14 +186,27 @@ public sealed partial class FormularioAdministracion
                         {
                             if (!avanzar.Enabled) return;
                             avanzar.Enabled = false;
-                            try { await Task.Run(() => Avanzar(p)); }
+                            try
+                            {
+                                await Task.Run(() => Avanzar(p));
+                            }
                             catch (Exception error)
                             {
-                                if (!IsDisposed) MessageBox.Show(this, error is ReglaException ? error.Message :
-                                    "No se pudo actualizar el pedido.", Text);
+                                string mensaje = error is ReglaException regla
+                                    ? regla.Message
+                                    : "No se pudo actualizar el pedido.";
+                                if (error.InnerException is Microsoft.Data.SqlClient.SqlException sql)
+                                    mensaje += $"\n\nCódigo SQL {sql.Number}. Detalles técnicos: {BurdaBite.Negocio.Diagnostico.RutaLog}";
+                                else if (error is not ReglaException)
+                                {
+                                    BurdaBite.Negocio.Diagnostico.RegistrarError("Cocina.Avanzar", error);
+                                    mensaje += $"\n\nDetalles técnicos: {BurdaBite.Negocio.Diagnostico.RutaLog}";
+                                }
+                                if (!IsDisposed) MessageBox.Show(this, mensaje, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             }
                             finally { if (!avanzar.IsDisposed) avanzar.Enabled = true; }
-                            await RefrescarCocina();
+                            try { await RefrescarCocina(); }
+                            catch (Exception error) { BurdaBite.Negocio.Diagnostico.RegistrarError("Cocina.RefrescarCocina", error); }
                         };
                         avanzar.MinimumSize = new Size(144, 46);
                         bloque.Controls.Add(avanzar);
@@ -177,60 +215,17 @@ public sealed partial class FormularioAdministracion
                     }
                     panel.Controls.Add(columna);
                 }
-                pie.Text = $"  Cocina · {(admin.Demostracion ? "Demostración local" : "Azure SQL")} · Actualizado a las {DateTime.Now:HH:mm:ss}";
+                pie.Text = $"  Cocina · {admin.Origen} · Actualizado a las {DateTime.Now:HH:mm:ss}";
             }
             finally { panel.ResumeLayout(); }
         }
-        catch (Exception) { if (!IsDisposed) pie.Text = "  Cocina · Error al actualizar. Vuelve a intentarlo."; }
+        catch (Exception error)
+        {
+            BurdaBite.Negocio.Diagnostico.RegistrarError("Cocina.RefrescarCocina", error);
+            if (!IsDisposed) pie.Text = "  Cocina · Error al actualizar. Revisa el registro técnico.";
+        }
         finally { refrescandoCocina = false; }
     }
 
-    private void Comprobante(Pedido p)
-    {
-        var texto = Facturacion.Lineas(p, admin.Demostracion, admin.Configuracion().Contacto);
-        using var documento = new PrintDocument { DocumentName = $"BURDABITES - Factura {p.Id}" };
-        using var logo = MarcaBurda.Cargar("logo-original.jpg");
-        if (!documento.PrinterSettings.IsValid)
-            throw new ReglaException("Configura una impresora o Microsoft Print to PDF para ver e imprimir la factura.");
-        using var fuente = new Font("Segoe UI", 11);
-        using var marca = new Font("Segoe UI", 18, FontStyle.Bold);
-        int indice = 0, pagina = 0;
-        documento.BeginPrint += (_, _) => { indice = 0; pagina = 0; };
-        documento.PrintPage += (_, e) =>
-        {
-            var grafico = e.Graphics!;
-            pagina++;
-            var margen = e.MarginBounds;
-            if (logo is not null) MarcaBurda.Dibujar(grafico, logo, new Rectangle(margen.Left, margen.Top, 70, 76));
-            int inicioMarca = margen.Left + (logo is null ? 0 : 82);
-            grafico.DrawString("BURDABITES", marca, Brushes.Black, inicioMarca, margen.Top);
-            grafico.DrawString($"Pedido #{p.Id}   ·   Página {pagina}", fuente, Brushes.Black, inicioMarca, margen.Top + 30);
-            grafico.DrawLine(Pens.Black, margen.Left, margen.Top + 82, margen.Right, margen.Top + 82);
-            float y = margen.Top + 94;
-            float comienzo = y;
-            while (indice < texto.Length)
-            {
-                string linea = texto[indice];
-                float alto = Math.Max(fuente.GetHeight(grafico), grafico.MeasureString(linea, fuente, e.MarginBounds.Width).Height);
-                if (y + alto > e.MarginBounds.Bottom && y > comienzo) break;
-                grafico.DrawString(linea, fuente, Brushes.Black, new RectangleF(e.MarginBounds.Left, y, e.MarginBounds.Width, alto + 1));
-                y += alto + 4;
-                indice++;
-            }
-            e.HasMorePages = indice < texto.Length;
-        };
-        using var vista = new PrintPreviewDialog { Text = $"Factura del pedido #{p.Id} · Vista previa", Document = documento, Width = 900, Height = 700 };
-        var barra = vista.Controls.OfType<ToolStrip>().FirstOrDefault();
-        if (barra is not null)
-        {
-            var imprimir = new ToolStripButton("Elegir impresora e imprimir");
-            imprimir.Click += (_, _) => Seguro(() =>
-            {
-                using var dialogo = new PrintDialog { Document = documento, UseEXDialog = true, AllowSomePages = false };
-                if (dialogo.ShowDialog(vista) == DialogResult.OK) documento.Print();
-            });
-            barra.Items.Add(imprimir);
-        }
-        vista.ShowDialog(this);
-    }
+    private void Comprobante(Pedido p) => ComprobanteDigital.Mostrar(this, p, admin.Demostracion, admin.Configuracion().Contacto);
 }

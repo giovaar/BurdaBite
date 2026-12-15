@@ -6,6 +6,8 @@ partial class VistaAlertas
 {
     private TabControl pestanas = null!;
     private FlowLayoutPanel acciones = null!;
+    internal ComboBox filtro = null!;
+    internal Button inventario = null!, gestionar = null!;
     internal Button actualizar = null!;
     internal TabPage stock = null!;
     internal TabPage pedidos = null!;
@@ -31,6 +33,12 @@ partial class VistaAlertas
         acciones.WrapContents = true;
         acciones.Dock = DockStyle.Top;
         acciones.AutoSize = true;
+        filtro = new ComboBox { AccessibleName = "Disponibilidad", DropDownStyle = ComboBoxStyle.DropDownList };
+        inventario = new Button { Text = "Ir a inventario", AutoSize = true };
+        gestionar = new Button { Text = "Gestionar pedidos", AutoSize = true };
+        acciones.Controls.Add(filtro);
+        acciones.Controls.Add(inventario);
+        acciones.Controls.Add(gestionar);
         acciones.Controls.Add(actualizar);
         
         actualizar.Name = "actualizar";

@@ -16,11 +16,26 @@ public sealed partial class FormularioAdministracion
         vista.Inventario += (_, _) => Seguro(Inventario);
         Mostrar(vista);
         vista.mejoresProductos.Text = "Cargando indicadores…";
+        vista.resumenOperativo.Text = "Resumen operativo del día y accesos para continuar el trabajo.";
         var hoy = FechaPanama.Hoy;
         try
         {
-            var (pedidos, ventas, mejor, stock, metas, desglose) = await Task.Run(() => admin.Resumen(hoy));
+            var (pedidos, ventas, mejor, stock, metas, estimado, incompleto) = await Task.Run(() => admin.Resumen(hoy));
             if (vista.IsDisposed) return;
+            Insumo[]? insumos = [];
+            if (!admin.Demostracion)
+            {
+                try { insumos = (await Task.Run(admin.Insumos)).Insumos; }
+                catch (Exception error)
+                {
+                    Diagnostico.RegistrarError("Dashboard.Insumos", error);
+                    insumos = null;
+                }
+            }
+            if (vista.IsDisposed) return;
+            int bajos = stock.Count(p => p.Stock > 0);
+            int agotados = stock.Count(p => p.Stock == 0);
+            int metasVigentes = metas.Count(m => m.Meta.Activo && hoy >= m.Meta.Inicio.Date && hoy <= m.Meta.Fin.Date);
             var ventaHoy = ventas.FirstOrDefault(v => v.Grupo == hoy.ToString("yyyy-MM-dd"));
             (string Etiqueta, string Valor)[] datos =
             [
@@ -28,11 +43,9 @@ public sealed partial class FormularioAdministracion
                 ("Entregados hoy", pedidos.Count(p => p.Estado == "Entregado" && p.Historial.Any(h =>
                     h.Estado == "Entregado" && FechaPanama.Local(h.Fecha).Date == hoy)).ToString()),
                 ("Pedidos activos", pedidos.Count(Negocio.Administracion.Activo).ToString()),
-                ("Stock bajo", stock.Count(p => p.Stock > 0).ToString()),
-                ("Agotados", stock.Count(p => p.Stock == 0).ToString()),
-                ("Metas vigentes", metas.Any(m => m.Meta.Activo && hoy >= m.Meta.Inicio && hoy <= m.Meta.Fin)
-                    ? $"{metas.Count(m => m.Estado == "Cumplida" && hoy >= m.Meta.Inicio && hoy <= m.Meta.Fin)} cumplidas"
-                    : "Sin metas")
+                ("Stock bajo", (bajos + (insumos?.Count(i => i.Estado == "Stock bajo") ?? 0)).ToString()),
+                ("Agotados", (agotados + (insumos?.Count(i => i.Estado == "Agotado") ?? 0)).ToString()),
+                ("Metas vigentes", metasVigentes.ToString())
             ];
             Tema.Vaciar(vista.indicadores);
             foreach (var (etiqueta, valor) in datos)
@@ -40,23 +53,36 @@ public sealed partial class FormularioAdministracion
                 var tarjeta = Tema.Fila(true);
                 tarjeta.AutoSize = false;
                 tarjeta.Size = new Size(168, 84);
-                tarjeta.BackColor = Color.White;
+                bool principal = etiqueta == "Ventas netas del día";
+                tarjeta.BackColor = principal ? Tema.Carbon : Color.White;
                 tarjeta.Margin = new Padding(4);
                 tarjeta.Padding = new Padding(8, 4, 0, 0);
-                tarjeta.Controls.AddRange([Tema.Texto(etiqueta), new Label { Text = valor, Font = Tema.Precio, AutoSize = true }]);
+                var titulo = Tema.Texto(etiqueta);
+                if (principal) titulo.ForeColor = Color.White;
+                tarjeta.Controls.AddRange([titulo, new Label { Text = valor, Font = Tema.Precio, AutoSize = true,
+                    ForeColor = principal ? Tema.Amarillo : Tema.Carbon }]);
                 vista.indicadores.Controls.Add(tarjeta);
             }
-            vista.ventas.Controls.Add(new Barras(ventas, v => v.Neto, "USD") { Dock = DockStyle.Fill });
-            vista.mejoresProductos.Text = !desglose ? "Hay descuentos históricos sin desglose por producto." :
-                mejor.Length == 0 ? "No hay ventas en el periodo." :
+            vista.AjustarVentas();
+            Tema.Vaciar(vista.ventas);
+            vista.ventas.Controls.Add(new GraficaLineal(hoy.AddDays(-6), hoy, ventas) { Dock = DockStyle.Fill });
+            vista.mejoresProductos.Text = mejor.Length == 0 ? "No hay ventas con detalle en el período." :
                 string.Join("\n", mejor.Select(x => $"{x.Grupo} · {x.Unidades} unidades · ${x.Neto:F2}"));
+            if (estimado) vista.mejoresProductos.Text += "\nAlgunos importes por producto son brutos: el descuento histórico no se distribuyó.";
+            if (incompleto) vista.mejoresProductos.Text += "\nAlgunos pedidos carecen de detalle conciliable.";
+            vista.resumenOperativo.Text = ventas.Length == 0 ? "No hay ventas registradas en los últimos siete días."
+                : "Ventas de los últimos siete días y accesos de administración.";
             var demorados = pedidos.Count(p => Negocio.Administracion.Activo(p) && DateTime.UtcNow - p.Fecha >= TimeSpan.FromMinutes(demoraMinutos));
-            vista.alertasRecientes.Text = $"Alertas  ·  {demorados} pedidos demorados  ·  {stock.Length} productos por revisar";
+            vista.alertasRecientes.Text = $"Alertas  ·  {demorados} pedidos demorados  ·  {stock.Length} productos por revisar"
+                + (insumos is null ? "  ·  No se pudo consultar insumos" : $"  ·  {insumos.Count(i => i.Estado is "Stock bajo" or "Agotado")} insumos por revisar");
         }
         catch (Exception error)
         {
             if (!vista.IsDisposed)
+            {
+                vista.resumenOperativo.Text = "No se pudo actualizar el resumen. Vuelve a abrir Inicio para reintentar.";
                 vista.mejoresProductos.Text = error is ReglaException ? error.Message : "No se pudieron cargar los indicadores.";
+            }
         }
     }
 
@@ -67,9 +93,21 @@ public sealed partial class FormularioAdministracion
         var hoy = FechaPanama.Hoy;
         vista.inicio.Value = hoy.AddDays(-30);
         vista.fin.Value = hoy;
-        vista.etiquetaGrupo.Visible = estadisticas;
-        vista.agrupacion.Visible = estadisticas;
-        vista.agrupacion.Items.AddRange(estadisticas ? ["Producto", "Categoría", "Modalidad"] : ["Fecha"]);
+        vista.producto.Visible = vista.categoria.Visible = !estadisticas;
+        if (!estadisticas)
+        {
+            vista.producto.DisplayMember = "Nombre";
+            vista.producto.ValueMember = "Id";
+            vista.producto.DataSource = new[] { new { Id = 0, Nombre = "Todos los productos" } }
+                .Concat(admin.Productos().Select(p => new { p.Id, p.Nombre })).ToArray();
+            CargarOpciones(vista.categoria, ["Todas las categorías", .. admin.Categorias().Select(c => c.Nombre)]);
+            vista.cobros.Text = "Cobros del período (todos los productos)";
+            vista.grafico.Text = "Evolución por producto";
+            vista.volumen.Text = "Unidades vendidas";
+        }
+        vista.etiquetaGrupo.Visible = true;
+        vista.agrupacion.Visible = true;
+        vista.agrupacion.Items.AddRange(estadisticas ? ["Producto", "Categoría", "Modalidad"] : ["Día", "Semana", "Mes"]);
         vista.agrupacion.SelectedIndex = 0;
         if (estadisticas)
         {
@@ -80,57 +118,96 @@ public sealed partial class FormularioAdministracion
             vista.cobros.Dispose();
         }
         Venta[] datos = [];
+        bool descuentosNoDistribuibles = false;
         vista.Consultar += async (_, _) => await Cargar();
         vista.Exportar += (_, _) => Seguro(() =>
         {
-            using var archivo = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "burger-bite-ventas.csv" };
-            if (archivo.ShowDialog(this) == DialogResult.OK) admin.ExportarCsv(archivo.FileName, datos);
+            using var archivo = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "burdabite-ventas.csv" };
+            if (archivo.ShowDialog(this) != DialogResult.OK) return;
+            admin.ExportarCsv(archivo.FileName, datos, descuentosNoDistribuibles);
+            MessageBox.Show(this, $"Informe exportado correctamente en:\n{archivo.FileName}", Text);
         });
         Mostrar(vista);
         _ = Cargar();
 
         async Task Cargar()
         {
+            void EnInterfaz(Action accion)
+            {
+                if (vista.IsDisposed) return;
+                if (vista.InvokeRequired) vista.Invoke(accion);
+                else accion();
+            }
             if (!vista.consultar.Enabled) return;
             string grupo = Valor(vista.agrupacion);
             DateTime desde = vista.inicio.Value.Date, hasta = vista.fin.Value.Date;
             vista.consultar.Enabled = vista.exportar.Enabled = false;
+            datos = [];
+            descuentosNoDistribuibles = false;
+            bool consultaExitosa = false;
             vista.totales.Text = "Consultando el período…";
             Tema.Vaciar(vista.resumen);
             Tema.Vaciar(vista.grafico);
             Tema.Vaciar(vista.volumen);
-            if (!estadisticas) Tema.Vaciar(vista.cobros);
+
             try
             {
-                var resultado = await Task.Run(() => (Ventas: admin.Ventas(desde, hasta, grupo),
-                    Cobros: estadisticas ? Array.Empty<Venta>() : admin.Cobros(desde, hasta)));
-                if (vista.IsDisposed) return;
-                datos = resultado.Ventas;
-                vista.totales.Text = $"{desde:dd/MM/yyyy} — {hasta:dd/MM/yyyy}   |   Unidades: {datos.Sum(v => v.Unidades):N0}   |   Neto: ${datos.Sum(v => v.Neto):N2}";
-                if (datos.Length == 0) vista.resumen.Controls.Add(Tema.Texto("No hay ventas en el periodo."));
-                else if (grupo is "Producto" or "Categoría")
-                    vista.resumen.Controls.Add(Tema.Tabla(datos.Select(v => new { v.Grupo, v.Pedidos, v.Unidades, v.Bruto, v.Descuento, v.Neto }).ToArray()));
-                else vista.resumen.Controls.Add(Tema.Tabla(datos));
-                vista.grafico.Controls.Add(Grafico(datos, v => v.Neto, "USD"));
-                vista.volumen.Controls.Add(estadisticas
-                    ? Grafico(datos.OrderByDescending(v => v.Unidades).ToArray(), v => v.Unidades, "unidades")
-                    : Grafico(datos, v => v.Pedidos, "pedidos"));
-                if (!estadisticas)
-                    vista.cobros.Controls.Add(Grafico(resultado.Cobros, v => v.Cobrado, "USD"));
-                vista.exportar.Enabled = datos.Length > 0;
+                int producto = vista.producto.SelectedValue is int id ? id : 0;
+                string categoria = vista.categoria.SelectedIndex > 0 ? Valor(vista.categoria) : "";
+                var resultado = await Task.Run(() =>
+                {
+                    if (!estadisticas) return admin.Evolucion(desde, hasta, grupo, producto, categoria);
+                    var ventas = admin.VentasConDesglose(desde, hasta, grupo);
+                    return (ventas.Serie, NetoAnterior: 0m, ventas.Estimado, ventas.Incompleto);
+                });
+                Venta[] cobros = estadisticas ? [] : await Task.Run(() => admin.Cobros(desde, hasta));
+                EnInterfaz(() =>
+                {
+                    datos = resultado.Item1;
+                    descuentosNoDistribuibles = resultado.Estimado;
+                    vista.totales.Text = $"{desde:dd/MM/yyyy} — {hasta:dd/MM/yyyy}   |   Unidades: {datos.Sum(v => v.Unidades):N0}   |   " +
+                        $"Bruto: ${datos.Sum(v => v.Bruto):N2}";
+                    if (!resultado.Estimado)
+                        vista.totales.Text += $"   |   Descuentos: ${datos.Sum(v => v.Descuento):N2}   |   Neto: ${datos.Sum(v => v.Neto):N2}";
+                    if (!estadisticas && !resultado.Estimado) vista.totales.Text += $"   |   Neto del período anterior: ${resultado.Item2:N2}";
+                    if (resultado.Estimado) vista.totales.Text += "\nDescuento histórico sin detalle: se muestran ventas brutas y unidades; no se distribuye ni se presenta un neto por producto.";
+                    if (resultado.Incompleto) vista.totales.Text += "\nHay pedidos sin detalle conciliable. Los totales completos están por fecha o modalidad.";
+                    if (datos.Length == 0) vista.resumen.Controls.Add(Tema.Texto("No hay ventas en el periodo."));
+                    else if (resultado.Estimado)
+                        vista.resumen.Controls.Add(Tema.Tabla(datos.Select(v => new { v.Grupo, v.Pedidos, v.Unidades, v.Bruto }).ToArray()));
+                    else if (grupo is "Producto" or "Categoría")
+                        vista.resumen.Controls.Add(Tema.Tabla(datos.Select(v => new { v.Grupo, v.Pedidos, v.Unidades, v.Bruto, v.Descuento, v.Neto }).ToArray()));
+                    else vista.resumen.Controls.Add(Tema.Tabla(datos));
+                    vista.grafico.Text = resultado.Estimado ? "Ventas brutas por producto" : estadisticas ? "Ventas netas" : "Evolución por producto";
+                    vista.grafico.Controls.Add(estadisticas
+                        ? Grafico(datos, v => resultado.Estimado ? v.Bruto : v.Neto, resultado.Estimado ? "USD bruto" : "USD")
+                        : new GraficaLineal(datos, resultado.Estimado) { Dock = DockStyle.Fill });
+                    vista.volumen.Controls.Add(estadisticas
+                        ? Grafico(datos.OrderByDescending(v => v.Unidades).ToArray(), v => v.Unidades, "unidades")
+                        : Grafico(datos, v => v.Unidades, "unidades"));
+                    if (!estadisticas)
+                    {
+                        Tema.Vaciar(vista.cobros);
+                        vista.cobros.Controls.Add(Grafico(cobros, v => v.Cobrado, "USD"));
+                    }
+                    consultaExitosa = true;
+                    vista.exportar.Enabled = datos.Length > 0;
+                });
             }
             catch (Exception error)
             {
-                if (!vista.IsDisposed)
-                    vista.totales.Text = error is ReglaException ? error.Message : "No se pudo consultar el período.";
+                if (error is not ReglaException)
+                    BurdaBite.Negocio.Diagnostico.RegistrarError("Administracion.Informes", error);
+                EnInterfaz(() =>
+                    vista.totales.Text = error is ReglaException ? error.Message : "No se pudo consultar el período.");
             }
             finally
             {
-                if (!vista.IsDisposed)
+                EnInterfaz(() =>
                 {
                     vista.consultar.Enabled = true;
-                    vista.exportar.Enabled = datos.Length > 0;
-                }
+                    vista.exportar.Enabled = consultaExitosa && datos.Length > 0;
+                });
             }
         }
     }
@@ -143,7 +220,8 @@ public sealed partial class FormularioAdministracion
             panel.Controls.Add(Tema.Texto("No hay ventas en el período seleccionado."));
             return panel;
         }
-        var barras = new Barras(datos, valor, unidad) { Height = Math.Max(60, datos.Length * 24 + 28), Dock = DockStyle.Top };
+        var barras = new Barras(datos, valor, unidad) { Dock = DockStyle.Top };
+        barras.Height = barras.AlturaSugerida;
         panel.Controls.Add(barras);
         return panel;
     }
@@ -170,6 +248,7 @@ public sealed partial class FormularioAdministracion
         }
         if (metas.Length == 0) lista.Controls.Add(Tema.Texto("Aún no se han registrado metas."));
         Mostrar(vista);
+        vista.Ajustar();
 
         void Editar(Meta? actual)
         {
@@ -199,13 +278,26 @@ public sealed partial class FormularioAdministracion
         Encabezado("Alertas");
         var vista = new VistaAlertas();
         vista.Actualizar += (_, _) => Seguro(Alertas);
-        var productos = admin.AlertasStock().Select(p => new { p.Codigo, p.Nombre, p.Stock, p.StockMinimo,
-            Estado = p.Stock == 0 ? "Agotado" : "Stock bajo" }).ToArray();
+        var productos = admin.AlertasStock().Select(p => new { Tipo = "Producto", p.Nombre, Stock = (decimal)p.Stock,
+            Minimo = (decimal)p.StockMinimo, Unidad = "unidad", Estado = p.Stock == 0 ? "Agotado" : "Stock bajo" });
+        var insumos = admin.Demostracion ? [] : admin.Insumos().Insumos.Where(i => i.Activo && i.Existencia <= i.Minimo);
+        var alertas = productos.Concat(insumos.Select(i => new { Tipo = "Insumo", i.Nombre, Stock = i.Existencia,
+            i.Minimo, i.Unidad, i.Estado })).ToArray();
         var demora = admin.Demorados().Select(p => new
         {
             Numero = p.Id, p.Estado, p.Modalidad, Minutos = (int)(DateTime.UtcNow - p.Fecha).TotalMinutes
         }).ToArray();
-        vista.stock.Controls.Add(productos.Length == 0 ? Tema.Texto("Sin alertas de stock.") : Tema.Tabla(productos));
+        CargarOpciones(vista.filtro, ["Todo el stock", "Agotado", "Stock bajo"]);
+        vista.inventario.Click += (_, _) => Seguro(Inventario);
+        vista.gestionar.Click += (_, _) => Seguro(Pedidos);
+        void FiltrarStock()
+        {
+            var filas = alertas.Where(p => vista.filtro.SelectedIndex == 0 || p.Estado == Valor(vista.filtro)).ToArray();
+            Tema.Vaciar(vista.stock);
+            vista.stock.Controls.Add(filas.Length == 0 ? Tema.Texto("Sin alertas de stock.") : Tema.Tabla(filas));
+        }
+        vista.filtro.SelectedIndexChanged += (_, _) => FiltrarStock();
+        FiltrarStock();
         vista.pedidos.Controls.Add(demora.Length == 0 ? Tema.Texto("Sin pedidos demorados.") : Tema.Tabla(demora));
         Mostrar(vista);
     }
@@ -215,10 +307,19 @@ public sealed partial class FormularioAdministracion
         using var archivo = new OpenFileDialog { Filter = "CSV (*.csv)|*.csv" };
         if (archivo.ShowDialog(this) != DialogResult.OK) return;
         var productos = admin.VistaPreviaCsv(archivo.FileName);
+        var categorias = admin.Categorias().ToDictionary(c => c.Id, c => c.Nombre);
         using var vista = new FormularioImportacion();
         vista.Text = "Importar productos";
         vista.descripcion.Text = $"{productos.Length:N0} productos válidos · Revisa la vista previa y confirma la importación.";
-        vista.resultados.Controls.Add(Tema.Tabla(productos));
+        vista.resultados.Controls.Add(Tema.Tabla(productos.Select(p => new
+        {
+            p.Codigo,
+            p.Nombre,
+            Categoria = categorias.GetValueOrDefault(p.IdCategoria, "Sin categoría"),
+            p.Precio,
+            p.Descripcion,
+            p.StockMinimo
+        }).ToArray()));
         vista.Importar += (_, _) => Seguro(() =>
         {
             admin.Importar(productos);

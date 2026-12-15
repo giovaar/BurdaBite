@@ -1,0 +1,68 @@
+BURDABITES — PROYECTO FINAL
+Sistema BurdaBite de gestión comercial y pedidos para restaurante
+Universidad Tecnológica de Panamá — HPA III
+Fecha: 8 de diciembre de 2026
+
+1. CONTENIDO
+- BurdaBite.slnx y los cinco proyectos de la solución.
+- Recursos gráficos y datos comerciales no sensibles.
+- Script SQL autocontenido para SQL Server LocalDB.
+- Scripts de inspección y escenarios Azure documentados.
+- Copia pública del informe en Documentacion/11_Borrador_Informe.md.
+- Presentación PowerPoint de 9 diapositivas.
+- Diagramas de arquitectura, entidad-relación y flujo de pedidos.
+
+Los datos académicos son simulados y no representan ventas reales.
+El comprobante es académico/comercial no fiscal. No hay pagos reales.
+
+2. APERTURA Y COMPILACIÓN
+Requisitos: Visual Studio con Desarrollo de escritorio de .NET y SDK .NET 10.
+1) Extraiga todo el RAR conservando las carpetas.
+2) Abra BurdaBite.slnx.
+3) Restaure los paquetes NuGet.
+4) Establezca BurdaBite.Presentacion como proyecto de inicio.
+5) Compile y ejecute con F5.
+
+Comandos opcionales desde esta carpeta:
+  dotnet restore BurdaBite.slnx -p:TargetPlatformDisplayName=Windows
+  dotnet build BurdaBite.slnx -c Release --no-restore -p:TargetPlatformDisplayName=Windows
+  dotnet run --project BurdaBite.Tests -c Release --no-build -p:TargetPlatformDisplayName=Windows
+
+3. USO CON AZURE SQL COMPARTIDO
+Destino existente: sql-hpa3-grupo1.database.windows.net / BurgerBite_Dev.
+La aplicación NO incluye usuarios, contraseñas ni cadenas privadas.
+En Conexión SQL introduzca la identidad limitada entregada por un canal seguro y pulse Probar y guardar. Administración solicita la identidad SQL administrativa y después el usuario interno.
+DPAPI CurrentUser protege la configuración para el usuario de Windows.
+Una conexión Azure fallida no cambia silenciosamente a JSON.
+NO ejecute nuevamente 25_Carga_Academica_Incremental.sql ni 27_Datos_Finales_Entrega.sql: el propietario confirmó que ya fueron aplicados. Se incluyen solo como evidencia del lote académico, no como paso de instalación.
+Para inspección de solo lectura use 11_Inspeccion_Contratos.sql y 14_Verificacion_Accesos.sql con una identidad autorizada.
+26_Instalacion_Azure_Nueva.sql es exclusivamente para una base Azure NUEVA y autorizada. No lo ejecute sobre BurgerBite_Dev existente.
+
+4. INSTALACIÓN LOCAL SIN AZURE
+Requisitos adicionales: SQL Server LocalDB y sqlcmd.
+Opción recomendada en PowerShell, sobre una instancia local NUEVA:
+  .\Iniciar_LocalDB.ps1 -Instalar -CrearCuenta
+El lanzador usa Create DB Local in SMS/00_Crear_BD_BurdaBite_Completa.sql, instancia (localdb)\MSSQLLocalDB y base BurgerBite_Demo. El instalador se detiene si la base ya existe; no la elimina ni la reinicia.
+También puede abrir ese script autocontenido en SSMS conectado a master de LocalDB y ejecutarlo con modo SQLCMD.
+Cree una contraseña propia en el asistente interactivo. El sistema guarda hash y sal. No la escriba en archivos ni la comparta en el paquete.
+01_Verificar_Instalacion.sql permite revisar objetos/datos. 03_Prueba_Pedido_Pago_Con_Rollback.sql revierte sus cambios. 09_Pruebas_Integrales.sql es destructivo y solo debe usarse en una copia local desechable.
+
+5. RECORRIDO BREVE
+Público: Menú > agregar productos > Carrito > modalidad/método/datos > Confirmar > guardar código privado > Seguimiento > consultar/actualizar > comprobante/PDF.
+Administración: Iniciar sesión > Dashboard > Productos/Clientes > Inventario > Pedidos/Cocina > Pagos > Promociones > Metas > Estadísticas/Informes > Alertas.
+Los botones de seguimiento se habilitan después de una consulta válida. Entregado y Cancelado no pueden avanzar. Las recetas son estimaciones académicas parciales y su consumo se ajusta manualmente.
+
+6. RESULTADOS VERIFICADOS EN ESTA ENTREGA
+- Debug y Release: 0 errores y 0 advertencias.
+- Pruebas: 32/32 aprobadas en Debug y 32/32 en Release.
+- Interfaz: 6 Forms, 20 UserControls, 312 escenarios geométricos y 4 contrastes.
+- Promociones: una fila temporal con producto y ambas fechas visibles y tipos de celda correctos.
+- Azure no fue modificado ni recargado durante esta revisión.
+No se afirma impresión física ni ejecución en una segunda computadora.
+
+7. DATOS ADMINISTRATIVOS PENDIENTES DE CONFIRMACIÓN
+El número oficial de equipo no fue suministrado; se conserva NN en PF_GrupoNN_BURDABITES. Sustituya NN únicamente cuando Virtual UTP lo confirme. Las cédulas no se inventaron. La guía solicita cinco integrantes y una estructura literal distinta; el equipo informado tiene cuatro y la solución conserva proyectos por capa. Consulte esas diferencias con el docente.
+
+8. SEGURIDAD Y ENTREGA
+No agregue al comprimido archivos .env reales, configuracion.local.json, datos privados, credenciales, historiales de diagnóstico, bin, obj, .vs ni .git.
+Un solo integrante debe subir el RAR a Virtual UTP. Si excede el límite, solicite autorización para compartir un enlace de Google Drive con permiso de lectura; no se ha subido ningún archivo externo.

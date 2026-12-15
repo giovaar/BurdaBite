@@ -1,4 +1,7 @@
-﻿-- Verificar la base de datos correcta
+-- Verificar la base de datos correcta
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 IF DB_NAME() <> N'BurgerBite_Dev' AND DB_NAME() NOT LIKE N'BurgerBite[_]Demo%'
     THROW 50001, 'Base de datos incorrecta.', 1;
 

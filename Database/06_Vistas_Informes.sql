@@ -1,4 +1,8 @@
-﻿-- Propuestas de informes. Ventas por fecha del pedido y cobros confirmados por fecha de pago.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Propuestas de informes. Ventas por fecha del pedido y cobros confirmados por fecha de pago.
 CREATE OR ALTER VIEW dbo.vw_MenuDisponible AS
 SELECT p.IdProducto, p.IdCategoria, p.Codigo, p.Nombre, p.Descripcion, p.Precio, p.Stock, c.Nombre AS Categoria
 FROM dbo.Producto p JOIN dbo.Categoria c ON c.IdCategoria = p.IdCategoria

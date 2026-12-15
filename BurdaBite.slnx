@@ -6,6 +6,7 @@
   <Project Path="BurdaBite.Tests/BurdaBite.Tests.csproj" />
   <Folder Name="/Database/">
     <File Path="Database/00_Instalacion_Local.sql" />
+    <File Path="Database/00_Instalacion_Burda_Local.sql" />
     <File Path="Database/01_Tablas_Principales.sql" />
     <File Path="Database/02_Pedidos_Pagos.sql" />
     <File Path="Database/03_Gestion_Comercial.sql" />
@@ -20,6 +21,18 @@
     <File Path="Database/12_Propuesta_Promociones_Usuario.sql" />
     <File Path="Database/13_Propuesta_Administracion.sql" />
     <File Path="Database/14_Verificacion_Accesos.sql" />
+    <File Path="Database/15_Datos_Burda_Local.sql" />
+    <File Path="Database/16_Reparar_Objetos_Local.sql" />
+  </Folder>
+  <Folder Name="/Create DB Local in SMS/">
+    <File Path="Create DB Local in SMS/LEEME_PRIMERO.md" />
+    <File Path="Create DB Local in SMS/00_Crear_BD_BurdaBite_Completa.sql" />
+    <File Path="Create DB Local in SMS/01_Verificar_Instalacion.sql" />
+    <File Path="Create DB Local in SMS/02_Consultas_Prueba.sql" />
+    <File Path="Create DB Local in SMS/03_Prueba_Pedido_Pago_Con_Rollback.sql" />
+    <File Path="Create DB Local in SMS/04_Reparar_Objetos_Sin_Perder_Datos.sql" />
+    <File Path="Create DB Local in SMS/05_Preparar_Producto_Agotado_Para_Prueba.sql" />
+    <File Path="Create DB Local in SMS/06_Reponer_Producto_Despues_De_Prueba.sql" />
   </Folder>
   <Folder Name="/Documentacion/">
     <File Path="Documentacion/01_Instalacion.md" />
@@ -36,6 +49,9 @@
     <File Path="Documentacion/12_Borrador_Presentacion.md" />
     <File Path="Documentacion/13_Colaboracion.md" />
     <File Path="Documentacion/14_Propuesta_Datos_Reales.md" />
+    <File Path="Documentacion/15_Ajuste_Visual.md" />
+    <File Path="Documentacion/16_LocalDB.md" />
+    <File Path="Documentacion/17_Cierre_Tecnico.md" />
     <File Path="Documentacion/Verificar_Interfaz.ps1" />
   </Folder>
   <Folder Name="/Requisitos/">

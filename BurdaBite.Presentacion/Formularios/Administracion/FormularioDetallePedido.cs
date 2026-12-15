@@ -5,6 +5,7 @@ public sealed partial class FormularioDetallePedido : Form
     public FormularioDetallePedido()
     {
         InitializeComponent();
+        SizeChanged += (_, _) => notas.MaximumSize = new Size(Math.Max(320, ClientSize.Width - 16), 0);
         Load += (_, _) => Tema.Aplicar(this);
     }
 

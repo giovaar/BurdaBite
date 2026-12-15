@@ -1,19 +1,22 @@
 # Presentación de sustentación
 
+Copia pública. Autoría del equipo BurdaBite, Universidad Tecnológica de Panamá.
+
 Guion editable de **nueve diapositivas**, conforme a las páginas 8–9 del enunciado. La presentación y la demostración comparten diez minutos; después hay cinco minutos de preguntas. Mantener hasta seis líneas visibles por diapositiva, no leer el texto y sustituir todos los campos pendientes antes de exportar el PPTX.
 
 ## Contenido listo para trasladar a PowerPoint
 
-### Diapositiva 1. BurdaBite
+### Diapositiva 1. BURDABITES
 
 **Texto en pantalla**
 
 ```text
-BurdaBite
+BURDABITES
+Sabor que se queda
 Sistema de gestión para comida rápida venezolana
 Proyecto final de Herramientas de Programación Aplicada III
 Grupo [N.°] · [Integrantes reales]
-Facilitador: Ing. Misael A. Reyes A.
+Facilitador: Docente del curso
 ```
 
 **Apoyo visual:** [PENDIENTE: logos autorizados UTP/FISC y logotipo definitivo del negocio.]
@@ -28,7 +31,7 @@ Facilitador: Ing. Misael A. Reyes A.
 Menú, existencias, cocina y cobros deben trabajar coordinados.
 Los registros dispersos dificultan conocer disponibilidad y estados.
 El administrador necesita historial para controlar y decidir.
-BurdaBite centraliza pedidos, gestión y análisis.
+BURDABITES centraliza pedidos, gestión y análisis.
 ```
 
 **Apoyo visual:** [PENDIENTE: captura real de la bienvenida.]
@@ -79,7 +82,7 @@ Procedimientos parametrizados ejecutan consultas y acciones.
 
 **Apoyo visual:** [PENDIENTE: diagrama de tablas exportado del SQL final, legible y con las relaciones principales resaltadas.]
 
-**Nota del expositor:** explicar una relación, por ejemplo Pedido–DetallePedido–Producto, y por qué la baja lógica conserva las ventas históricas. La ejecución completa del script único final está [PENDIENTE DE EVIDENCIA REAL].
+**Nota del expositor:** explicar una relación, por ejemplo Pedido–DetallePedido–Producto, y por qué la baja lógica conserva las ventas históricas. La ejecución completa del script único final fue satisfactoria en LocalDB; se conservan conteos y prueba transaccional.
 
 ### Diapositiva 6. Seguridad del inicio de sesión
 
@@ -118,16 +121,16 @@ Evolución e informes: período, agrupación y exportación CSV.
 **Texto en pantalla**
 
 ```text
-Giovanny: [PENDIENTE: aprendizaje y dificultad superada reales].
-Néstor: [PENDIENTE: aprendizaje y dificultad superada reales].
-David: [PENDIENTE: aprendizaje y dificultad superada reales].
-Luis: [PENDIENTE: aprendizaje y dificultad superada reales].
+Integrante B: [PENDIENTE: aprendizaje y dificultad superada reales].
+Integrante A: [PENDIENTE: aprendizaje y dificultad superada reales].
+Integrante C: [PENDIENTE: aprendizaje y dificultad superada reales].
+Integrante D: [PENDIENTE: aprendizaje y dificultad superada reales].
 Mejoras: API intermedia, recuperación de cuenta y validación conectada.
 ```
 
 **Apoyo visual:** ninguno obligatorio; priorizar legibilidad. Si se incorpora un quinto integrante conforme al enunciado, reemplazar una línea o reorganizar sin superar seis líneas.
 
-**Nota del expositor:** cada persona redacta y explica su propia conclusión. No usar frases atribuidas por otro integrante. Las pruebas registradas (11/11 en Debug y Release) pueden mencionarse al responder, pero no sustituyen las conclusiones ni las validaciones pendientes.
+**Nota del expositor:** cada persona redacta y explica su propia conclusión. No usar frases atribuidas por otro integrante. Las 30 pruebas base y la prueba integral LocalDB pueden mencionarse al responder, pero no sustituyen las conclusiones ni las validaciones pendientes.
 
 ### Diapositiva 9. Demostración y preguntas
 

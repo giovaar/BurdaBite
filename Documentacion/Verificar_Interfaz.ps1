@@ -1,4 +1,4 @@
-﻿param([ValidateSet('Debug', 'Release')][string]$Configuracion = 'Release')
+param([ValidateSet('Debug', 'Release')][string]$Configuracion = 'Release')
 
 $ErrorActionPreference='Stop'
 # Ejecutar desde la raíz de la solución después de compilar.
@@ -13,19 +13,27 @@ function Referencias($pack, $nombres) {
  $dir=(Get-ChildItem (Join-Path $sdkRoot "packs\$pack") -Directory | Where-Object { $_.Name -like '10.*' } | Sort-Object { [version]($_.Name.Split('-')[0]) } -Descending | Select-Object -First 1).FullName
  foreach ($nombre in $nombres) { '/reference:'+(Join-Path $dir "ref\net10.0\$nombre") }
 }
-$refs=@(Referencias 'Microsoft.NETCore.App.Ref' @('System.Runtime.dll','System.Console.dll','System.Reflection.dll','System.ComponentModel.Primitives.dll','System.ComponentModel.TypeConverter.dll','System.Drawing.Primitives.dll','System.IO.FileSystem.dll','System.Threading.Thread.dll','System.Collections.NonGeneric.dll'))
-$refs+=@(Referencias 'Microsoft.WindowsDesktop.App.Ref' @('System.Windows.Forms.dll','System.Windows.Forms.Primitives.dll','System.Drawing.Common.dll','System.Private.Windows.Core.dll'))
+$refs=@(Referencias 'Microsoft.NETCore.App.Ref' @('mscorlib.dll','System.Runtime.dll','System.Console.dll','System.Reflection.dll','System.ComponentModel.Primitives.dll','System.ComponentModel.TypeConverter.dll','System.Drawing.Primitives.dll','System.IO.FileSystem.dll','System.Threading.dll','System.Threading.Thread.dll','System.Collections.NonGeneric.dll'))
+$refs+=@(Referencias 'Microsoft.WindowsDesktop.App.Ref' @('System.Windows.Forms.dll','System.Windows.Forms.Primitives.dll','System.Drawing.Common.dll','System.Private.Windows.Core.dll','System.Private.Windows.GdiPlus.dll'))
 @'
 using System;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Threading;
 using System.Windows.Forms;
 
 internal static class VerificarDiseno
 {
     [STAThread]
     private static int Main(string[] args)
+    {
+        System.Threading.SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+        try { return Verificar(args); }
+        catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+
+    private static int Verificar(string[] args)
     {
         var app = Assembly.LoadFrom(args[0]);
         ProbarFiltros(app, args[0]);
@@ -37,7 +45,7 @@ internal static class VerificarDiseno
             using var instancia = (Control)Activator.CreateInstance(tipo);
             if (instancia is Form) forms++;
             else controles++;
-            foreach (var resolucion in new[] { new Size(1366, 768), new Size(1920, 1080) })
+            foreach (var resolucion in new[] { new Size(1024, 768), new Size(1280, 720), new Size(1366, 768), new Size(1920, 1080) })
             foreach (double escala in new[] { 1.0, 1.25, 1.5 })
             {
                 if (tipo.Name is "FormularioPrincipal" or "FormularioAdministracion" || instancia is UserControl)
@@ -49,12 +57,28 @@ internal static class VerificarDiseno
                 {
                     string campo = tipo.Name switch { "VistaMenu" => "cuerpo", "VistaCarrito" => "panel", _ => "portada" };
                     var panel = (TableLayoutPanel)tipo.GetField(campo, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(instancia);
-                    if (tipo.Name == "FormularioPrincipal" && panel.Parent is null)
-                        throw new InvalidOperationException("La portada debe estar dentro del formulario principal");
+                    if (tipo.Name == "FormularioPrincipal")
+                    {
+                        if (panel.Parent is null)
+                            throw new InvalidOperationException("La portada debe estar dentro del formulario principal");
+                        var contenido = Campo<Panel>(instancia, "contenido");
+                        foreach (string nombreVista in new[] { "vistaMenu", "vistaCarrito", "vistaSeguimiento" })
+                        {
+                            var vista = Campo<Control>(instancia, nombreVista);
+                            if (vista is null || vista.Parent != contenido || vista.Dock != DockStyle.Fill || vista.Visible)
+                                throw new InvalidOperationException(nombreVista + " debe estar inicializada, alojada y oculta al iniciar");
+                        }
+                    }
                     panel.PerformLayout();
                     var columnas = panel.GetColumnWidths();
                     if (columnas.Length != 2 || columnas[0] <= 0 || columnas[1] <= 0)
                         throw new InvalidOperationException(tipo.Name + " columnas");
+                    if (tipo.Name == "FormularioPrincipal")
+                    {
+                        var contenedor = (Panel)tipo.GetField("contenido", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(instancia);
+                        if (!ReferenceEquals(panel.Parent, contenedor) || !contenedor.Controls.Contains(panel))
+                            throw new InvalidOperationException("La portada no pertenece al contenido principal");
+                    }
                 }
                 if (tipo.Name == "VistaCarrito")
                 {
@@ -91,6 +115,75 @@ internal static class VerificarDiseno
     private static T Campo<T>(object objeto, string nombre) =>
         (T)objeto.GetType().GetField(nombre, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(objeto);
 
+    private static void ProbarTarjetas(Assembly app, object tienda)
+    {
+        using var ventana = (Form)Activator.CreateInstance(app.GetType("BurdaBite.Formularios.Publico.FormularioPrincipal"), new[] { tienda });
+        ventana.WindowState = FormWindowState.Normal;
+        ventana.Size = new Size(1366, 768);
+        ventana.Show();
+        Capturar(ventana, "Portada");
+        Invocar(ventana, "Carrito");
+        var carrito = Campo<Control>(ventana, "vistaCarrito");
+        Campo<Button>(carrito, "volverMenu").PerformClick();
+        DateTime limite = DateTime.UtcNow.AddSeconds(20);
+        var vista = Campo<Control>(ventana, "vistaMenu");
+        var panel = Campo<FlowLayoutPanel>(vista, "tarjetas");
+        while ((!vista.Visible || panel.Controls.Count == 0) && DateTime.UtcNow < limite)
+        {
+            Application.DoEvents();
+            System.Threading.Thread.Sleep(10);
+        }
+        if (!vista.Visible || panel.Controls.Count == 0) throw new InvalidOperationException("El carrito vacío no abrió el menú.");
+        Console.WriteLine("El botón del carrito vacío abrió el menú con productos.");
+        foreach (var tamano in new[] { new Size(1920, 1080), new Size(1366, 768), new Size(1024, 768), new Size(1280, 720), new Size(800, 500) })
+        {
+            ventana.Size = tamano;
+            Application.DoEvents();
+            var barra = Campo<FlowLayoutPanel>(ventana, "barra");
+            foreach (Control control in barra.Controls)
+                if (control.Visible && !barra.ClientRectangle.Contains(control.Bounds))
+                    throw new InvalidOperationException("Navegación recortada en " + tamano + ": " + control.Name);
+            Invocar(ventana, "AjustarTarjetas");
+            panel.PerformLayout();
+            if (panel.Controls.Count == 0) throw new InvalidOperationException("Menu sin tarjetas");
+            foreach (Control tarjeta in panel.Controls)
+            {
+                if (tarjeta is not FlowLayoutPanel) continue;
+                tarjeta.PerformLayout();
+                foreach (Control control in tarjeta.Controls)
+                {
+                    if (!tarjeta.ClientRectangle.Contains(control.Bounds))
+                        throw new InvalidOperationException("Tarjeta recortada: " + control.Text + " a " + tamano);
+                    if (control is Label etiqueta)
+                    {
+                        int alto = TextRenderer.MeasureText(etiqueta.Text, etiqueta.Font,
+                            new Size(Math.Max(1, etiqueta.Width - etiqueta.Padding.Horizontal), int.MaxValue),
+                            TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+                        if (alto + etiqueta.Padding.Vertical > etiqueta.Height)
+                            throw new InvalidOperationException("Texto recortado: " + etiqueta.Text);
+                    }
+                }
+            }
+        }
+        ventana.Size = new Size(1024, 768);
+        Capturar(ventana, "Menu");
+        Console.WriteLine("Menú y tarjetas: texto y navegación comprobados al cambiar entre cinco tamaños.");
+        ventana.Close();
+    }
+
+    private static void Capturar(Form ventana, string nombre)
+    {
+        string dir = Environment.GetEnvironmentVariable("BURDABITE_QA_EVIDENCIAS");
+        if (dir is null || !Directory.Exists(dir)) return;
+        var contexto = SynchronizationContext.Current;
+        Application.DoEvents();
+        SynchronizationContext.SetSynchronizationContext(contexto ?? new WindowsFormsSynchronizationContext());
+        ventana.PerformLayout();
+        using var captura = new Bitmap(ventana.Width, ventana.Height);
+        ventana.DrawToBitmap(captura, new Rectangle(Point.Empty, ventana.Size));
+        captura.Save(Path.Combine(dir, nombre + ".png"));
+    }
+
     private static void ProbarFiltros(Assembly app, string rutaApp)
     {
         string carpeta = Path.Combine(Path.GetTempPath(), "BurdaBite.Interfaz-" + Guid.NewGuid().ToString("N"));
@@ -99,18 +192,85 @@ internal static class VerificarDiseno
         {
             var negocio = Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(rutaApp), "BurdaBite.Negocio.dll"));
             object tienda = Activator.CreateInstance(negocio.GetType("BurdaBite.Negocio.Tienda"), new object[] { Path.Combine(carpeta, "demo.json"), null, null });
+            ProbarTarjetas(app, tienda);
             object admin = Invocar(tienda, "AbrirAdministracion");
             Invocar(admin, "Inicializar", "Prueba", "Prueba local exclusiva 2026");
             Invocar(admin, "Iniciar", "Prueba", "Prueba local exclusiva 2026");
             Invocar(admin, "CargarClientesYPedidos");
+            var entidades = ((Array)Invocar(admin, "Productos")).GetValue(0).GetType().Assembly;
+            var tipoPromocion = entidades.GetType("BurdaBite.Entidades.Promocion");
+            int idProductoPromocion = (int)((Array)Invocar(admin, "Productos")).GetValue(0).GetType().GetProperty("Id").GetValue(((Array)Invocar(admin, "Productos")).GetValue(0));
+            var promocion = Activator.CreateInstance(tipoPromocion, 0, idProductoPromocion, "Promocion de formato", 15m,
+                DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(2), true);
+            admin.GetType().GetMethod("Guardar", new[] { tipoPromocion }).Invoke(admin, new[] { promocion });
             Invocar(admin, "Inventario", 1, "Ajuste", 0, "Prueba del filtro de agotados");
             object producto = ((Array)Invocar(admin, "Productos")).GetValue(1);
             producto.GetType().GetProperty("Activo").SetValue(producto, false);
             admin.GetType().GetMethod("Guardar", new[] { producto.GetType() }).Invoke(admin, new[] { producto });
             using var ventana = (Form)Activator.CreateInstance(app.GetType("BurdaBite.Formularios.Administracion.FormularioAdministracion"),
                 BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { admin }, null);
+            if (Environment.GetEnvironmentVariable("BURDABITE_QA_EVIDENCIAS") is string dir && Directory.Exists(dir))
+            {
+                ventana.Size = new Size(1280, 800);
+                ventana.Show();
+                Application.DoEvents();
+                var tipoMeta = producto.GetType().Assembly.GetType("BurdaBite.Entidades.Meta");
+                var meta = Activator.CreateInstance(tipoMeta, 0, "Meta academica de evidencia", "Personalizada", 100m,
+                    DateTime.Today.AddDays(-30), DateTime.Today, true);
+                admin.GetType().GetMethod("Guardar", new[] { tipoMeta }).Invoke(admin, new[] { meta });
+                var pedidos = (Array)Invocar(admin, "Pedidos");
+                app.GetType("BurdaBite.ComprobanteDigital").GetMethod("GuardarPdf", BindingFlags.NonPublic | BindingFlags.Static)
+                    .Invoke(null, new object[] { pedidos.GetValue(0), true, "Demostración académica", Path.Combine(dir, "Comprobante.pdf") });
+                foreach (string pantalla in new[] { "Dashboard", "Productos", "Inventario", "Pedidos", "Metas", "Alertas" })
+                {
+                    Console.WriteLine("Capturando " + pantalla);
+                    Invocar(ventana, pantalla);
+                    if (pantalla == "Dashboard")
+                    {
+                        var dashboard = Campo<Panel>(ventana, "contenido").Controls[0];
+                        var indicadores = Campo<FlowLayoutPanel>(dashboard, "indicadores");
+                        DateTime esperaPanel = DateTime.UtcNow.AddSeconds(8);
+                        while (indicadores.Controls.Count == 0 && DateTime.UtcNow < esperaPanel)
+                        {
+                            Application.DoEvents();
+                            Thread.Sleep(10);
+                        }
+                        if (indicadores.Controls.Count == 0) throw new InvalidOperationException("El tablero no cargó los indicadores.");
+                    }
+                    Application.DoEvents();
+                    ventana.PerformLayout();
+                    ventana.Refresh();
+                    using var captura = new Bitmap(ventana.Width, ventana.Height);
+                    ventana.DrawToBitmap(captura, new Rectangle(Point.Empty, ventana.Size));
+                    captura.Save(Path.Combine(dir, pantalla + ".png"));
+                }
+                foreach (bool estadisticas in new[] { false, true })
+                {
+                    Invocar(ventana, "Informes", estadisticas);
+                    var informe = Campo<Panel>(ventana, "contenido").Controls[0];
+                    DateTime esperaInforme = DateTime.UtcNow.AddSeconds(15);
+                    while (!Campo<Button>(informe, "consultar").Enabled && DateTime.UtcNow < esperaInforme)
+                    {
+                        Application.DoEvents();
+                        System.Threading.Thread.Sleep(10);
+                    }
+                    if (!Campo<Button>(informe, "consultar").Enabled) throw new InvalidOperationException("Tiempo de carga del informe");
+                    Application.DoEvents();
+                    ventana.PerformLayout();
+                    ventana.Refresh();
+                    using var captura = new Bitmap(ventana.Width, ventana.Height);
+                    ventana.DrawToBitmap(captura, new Rectangle(Point.Empty, ventana.Size));
+                    captura.Save(Path.Combine(dir, (estadisticas ? "Estadisticas" : "Informes") + ".png"));
+                }
+            }
             Invocar(ventana, "Productos");
             var contenido = Campo<Panel>(ventana, "contenido");
+            foreach (string modulo in new[] { "Clientes", "Categorias", "Pedidos", "Pagos", "Promociones", "Inventario", "Metas" })
+            {
+                Invocar(ventana, modulo);
+                ComprobarTablas(contenido.Controls[0], modulo);
+            }
+            Invocar(ventana, "Productos");
             object vista = contenido.Controls[0];
             var tabla = Campo<DataGridView>(vista, "tabla");
             var disponibilidad = Campo<ComboBox>(vista, "disponibilidad");
@@ -178,10 +338,40 @@ internal static class VerificarDiseno
             Directory.Delete(carpeta);
         }
     }
+
+    private static void ComprobarTablas(Control control, string modulo)
+    {
+        if (control is DataGridView tabla)
+        {
+            foreach (DataGridViewRow fila in tabla.Rows)
+            foreach (DataGridViewCell celda in fila.Cells)
+            {
+                object valor = celda.FormattedValue;
+                if (valor is not null && !celda.FormattedValueType.IsInstanceOfType(valor))
+                    throw new InvalidOperationException("Tipo de celda inválido en " + modulo);
+                if (modulo == "Clientes" && celda.OwningColumn.DataPropertyName == "Id" &&
+                    (celda.Value is not int id || id <= 0 || string.IsNullOrWhiteSpace(valor as string)))
+                    throw new InvalidOperationException("El ID de cliente no aparece.");
+            }
+            if (modulo == "Promociones")
+            {
+                if (tabla.Rows.Count == 0) throw new InvalidOperationException("La prueba de promociones no cargo filas.");
+                foreach (string nombre in new[] { "Inicio", "Fin" })
+                    if (tabla.Columns[nombre].Visible) throw new InvalidOperationException("La columna tecnica " + nombre + " debe permanecer oculta.");
+                foreach (string nombre in new[] { "InicioPanama", "FinPanama", "ProductoNombre" })
+                {
+                    if (!tabla.Columns[nombre].Visible || tabla.Rows[0].Cells[nombre].FormattedValue is not string texto || texto.Length == 0)
+                        throw new InvalidOperationException("Formato legible ausente en " + nombre);
+                }
+            }
+            Console.WriteLine("Formato de celdas comprobado en " + modulo + ": " + tabla.Rows.Count + " filas.");
+        }
+        foreach (Control hijo in control.Controls) ComprobarTablas(hijo, modulo);
+    }
 }
 '@ | Set-Content -LiteralPath $source -Encoding utf8
 $csc=Join-Path $sdkRoot "sdk\$sdk\Roslyn\bincore\csc.dll"
-dotnet $csc /nologo /target:exe "/out:$harness" $refs $source
+dotnet $csc /nologo /codepage:65001 /target:exe "/out:$harness" $refs $source
 if ($LASTEXITCODE) {exit $LASTEXITCODE}
 $app=(Resolve-Path "BurdaBite.Presentacion/bin/$Configuracion/net10.0-windows/BurdaBite.Presentacion.dll").Path
 $config=[IO.Path]::ChangeExtension($app,'.runtimeconfig.json')

@@ -4,8 +4,11 @@ using BurdaBite.Entidades;
 
 namespace BurdaBite.Negocio;
 
+public enum OrigenDatos { LocalDB, Azure, Json }
+
 public sealed class Tienda
 {
+    public const string ConexionLocal = @"Server=(localdb)\MSSQLLocalDB;Database=BurgerBite_Demo;Integrated Security=True;";
     public static IReadOnlyList<string> Modalidades { get; } = Array.AsReadOnly(new[] { "Local", "Para llevar", "Delivery" });
     public static IReadOnlyList<string> Estados { get; } = Array.AsReadOnly(new[] { "Pendiente", "Confirmado", "En preparación", "Listo", "Entregado" });
     public static IReadOnlyList<string> Metodos { get; } = Array.AsReadOnly(new[] { "Efectivo", "Tarjeta", "Yappy", "Transferencia" });
@@ -13,12 +16,18 @@ public sealed class Tienda
     private readonly AlmacenConfiguracion ajustes;
     private readonly AzurePedidos? azure;
     private readonly bool configuracionInvalida;
+    private const string AzureSinConfigurar = "Azure SQL sin configurar";
     private readonly string? conexionAdministrativa;
+    private readonly string? conexionPublica;
     public bool Demostracion { get; }
+    public bool SqlLocal => AzurePedidos.EsLocal(conexionPublica);
+    public string Origen => Demostracion ? "Demostración JSON" : SqlLocal ? "SQL Server LocalDB" : "Azure SQL";
+    public string Destino => Demostracion ? $"{Origen} · Archivo local" : $"{Origen} · {AzurePedidos.Destino(conexionPublica)}";
 
     public Tienda(string ruta, string? conexion = null, string? conexionAdministrativa = null)
     {
         this.conexionAdministrativa = conexionAdministrativa;
+        conexionPublica = conexion;
         almacen = new AlmacenDemo(Path.GetFullPath(ruta));
         ajustes = new AlmacenConfiguracion(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(ruta))!, "configuracion.local.json"));
         Demostracion = string.IsNullOrWhiteSpace(conexion);
@@ -29,12 +38,28 @@ public sealed class Tienda
         }
     }
 
-    public static Tienda Abrir()
+    private static string RutaDemo => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BurdaBite", "demo.json");
+
+    public static Tienda Abrir(OrigenDatos origen = OrigenDatos.LocalDB)
     {
-        var tienda = new Tienda(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BurdaBite", "demo.json"),
-            Environment.GetEnvironmentVariable("BURGERBITE_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("BURGERBITE_ADMIN_CONNECTION_STRING"));
+        string? publica = Environment.GetEnvironmentVariable("BURGERBITE_CONNECTION_STRING");
+        string? administrativa = Environment.GetEnvironmentVariable("BURGERBITE_ADMIN_CONNECTION_STRING");
+        if (origen == OrigenDatos.LocalDB)
+        {
+            string local = AzurePedidos.EsLocal(publica) ? publica! : ConexionLocal;
+            return new Tienda(RutaDemo, local, local);
+        }
+        if (origen == OrigenDatos.Azure)
+        {
+            publica = CredencialesAzure.Leer(false);
+            administrativa = CredencialesAzure.Leer(true);
+            if (AzurePedidos.EsLocal(administrativa)) administrativa = null;
+            // Una configuración ausente o de LocalDB se informa como inválida.
+            if (string.IsNullOrWhiteSpace(publica) || AzurePedidos.EsLocal(publica))
+                return new Tienda(RutaDemo, AzureSinConfigurar, administrativa);
+            return new Tienda(RutaDemo, publica, administrativa);
+        }
+        var tienda = AbrirDemostracion();
         if (tienda.Demostracion) tienda.AplicarCatalogoAutorizado();
         return tienda;
     }
@@ -56,24 +81,46 @@ public sealed class Tienda
         }
     }
 
+    public static Tienda AbrirDemostracion() => new(RutaDemo);
+
     public static Task<string> DiagnosticarAzure(bool administracion) => DiagnosticoAzure.Comprobar(
-        Environment.GetEnvironmentVariable(administracion ? "BURGERBITE_ADMIN_CONNECTION_STRING" : "BURGERBITE_CONNECTION_STRING"),
+        CredencialesAzure.Leer(administracion),
         administracion);
 
+    public async Task<string> ProbarConexion()
+    {
+        if (Demostracion)
+            return "Demostración JSON activa. Los cambios se guardan en el archivo local.";
+        string publico = await DiagnosticoAzure.Comprobar(conexionPublica, false);
+        string admin = await DiagnosticoAzure.Comprobar(conexionAdministrativa, true);
+        return "Conexión pública: " + publico + Environment.NewLine + Environment.NewLine + "Conexión administrativa: " + admin;
+    }
+
     private AzurePedidos Azure() => configuracionInvalida
-        ? throw new ReglaException("Revisa la configuración de Azure.")
+        ? throw new ReglaException(conexionPublica == AzureSinConfigurar
+            ? "Configura la conexión de Azure SQL y vuelve a abrir BurdaBite."
+            : "Revisa la configuración SQL.")
         : azure!;
 
-    public async Task<List<Articulo>> Catalogo()
+    public async Task<List<Articulo>> Catalogo(bool incluirAgotados = false)
     {
         var articulos = Demostracion
             ? await Task.Run(() => Catalogo(almacen.Leer(), DateTime.UtcNow))
             : await Azure().Catalogo();
-        return articulos.Where(a => a.Producto.Stock > 0).OrderBy(a => OrdenCategoria(a.Categoria))
-            .ThenBy(a => a.Categoria).ThenBy(a => a.Producto.Nombre).ToList();
+        return articulos
+            .Where(a => incluirAgotados || a.Producto.Stock > 0)
+            .OrderBy(a => a.Producto.Stock > 0 ? 0 : 1)
+            .ThenBy(a => OrdenCategoria(a.Categoria))
+            .ThenBy(a => a.Categoria)
+            .ThenBy(a => a.Producto.Nombre)
+            .ToList();
     }
 
     public ConfiguracionRestaurante Configuracion() => ajustes.Leer();
+
+    public Task<string> ContactoPublico() => Demostracion || SqlLocal
+        ? Task.FromResult(Configuracion().Contacto)
+        : Azure().Contacto();
 
     public Cliente[] ClientesPedido() => Demostracion
         ? almacen.Leer().Clientes.Where(c => c.Activo).OrderBy(c => c.Nombre).ToArray() : [];
@@ -101,13 +148,27 @@ public sealed class Tienda
             .OrderBy(a => a.Categoria).ThenBy(a => a.Producto.Nombre).ToList();
     }
 
+    public void ValidarPedido(string modalidad, string observaciones, DatosClientePedido cliente, string? metodoPago)
+        => ValidarDatosPedido(modalidad, observaciones, cliente, metodoPago, exigirPago: true);
+
+    private (DatosClientePedido Cliente, string ObservacionesSql) ValidarDatosPedido(string modalidad, string observaciones,
+        DatosClientePedido? cliente, string? metodoPago, bool exigirPago)
+    {
+        if (!Modalidades.Contains(modalidad))
+            throw new CampoPedidoException(CampoPedido.Modalidad, "Selecciona una modalidad.");
+        if ((exigirPago || metodoPago is not null) && !Metodos.Contains(metodoPago))
+            throw new CampoPedidoException(CampoPedido.Pago, "Selecciona un método de pago.");
+        var datosCliente = DatosEntrega.Validar(cliente, modalidad);
+        if (observaciones.Length > 500)
+            throw new CampoPedidoException(CampoPedido.Observaciones, "Las observaciones admiten hasta 500 caracteres.");
+        return (datosCliente, Demostracion ? observaciones : DatosEntrega.ParaObservaciones(observaciones, datosCliente));
+    }
+
     public Task<Pedido> Pedir(Guid solicitud, string modalidad, string observaciones, IEnumerable<CantidadProducto> items,
-        DatosClientePedido? cliente = null)
+        DatosClientePedido? cliente = null, string? metodoPago = null)
     {
         Reglas.Exigir(solicitud != Guid.Empty, "Solicitud inválida.");
-        Reglas.Exigir(Modalidades.Contains(modalidad), "Selecciona una modalidad.");
-        Reglas.Texto(observaciones, 500, requerido: false);
-        var datosCliente = DatosEntrega.Validar(cliente, modalidad);
+        var (datosCliente, observacionesSql) = ValidarDatosPedido(modalidad, observaciones, cliente, metodoPago, exigirPago: false);
         var cantidades = items.ToArray();
         Reglas.Exigir(cantidades.Length > 0 && cantidades.All(x => x.IdProducto > 0 && x.Cantidad > 0)
             && cantidades.Select(x => x.IdProducto).Distinct().Count() == cantidades.Length, "Revisa las cantidades del carrito.");
@@ -146,19 +207,33 @@ public sealed class Tienda
             var pedido = new Pedido(Reglas.Id(d.Pedidos, x => x.Id), ahora, modalidad, "Pendiente", observaciones,
                 lineas.Sum(x => x.Subtotal), lineas.Sum(x => x.Descuento), lineas.ToArray(), [new("Pendiente", ahora, "")],
                 [], Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), solicitud,
-                IdCliente: comprador?.Id, Cliente: comprador?.Nombre ?? "", Telefono: datosCliente.Telefono, Direccion: datosCliente.Direccion);
+                IdCliente: comprador?.Id, Cliente: comprador?.Nombre ?? "", Telefono: datosCliente.Telefono,
+                Direccion: datosCliente.Direccion, MetodoPagoElegido: metodoPago ?? "");
             d.Pedidos.Add(pedido);
             return pedido;
         })) : PedirAzure();
 
         async Task<Pedido> PedirAzure() => DatosEntrega.Recuperar(await Azure().Crear(solicitud, modalidad,
-            DatosEntrega.ParaObservaciones(observaciones, datosCliente), cantidades));
+            observacionesSql, cantidades, metodoPago));
+    }
+
+    public async Task<Pedido> Comprobante(string token)
+    {
+        token = ValidarToken(token);
+        var p = Demostracion ? almacen.Leer().Pedidos.Find(x => x.Token == token) : await Azure().Comprobante(token);
+        return DatosEntrega.Recuperar(p ?? throw new ReglaException("No encontramos un pedido con ese código."));
+    }
+
+    private static string ValidarToken(string token)
+    {
+        token = token.Trim().ToUpperInvariant();
+        Reglas.Exigir(token.Length == 64 && token.All(Uri.IsHexDigit), "Introduce el código privado de seguimiento.");
+        return token;
     }
 
     public Task<Seguimiento?> Seguir(string token)
     {
-        token = token.Trim().ToUpperInvariant();
-        Reglas.Exigir(token.Length == 64 && token.All(Uri.IsHexDigit), "Introduce el código privado de seguimiento.");
+        token = ValidarToken(token);
         return Demostracion ? Task.Run(() =>
         {
             var pedido = almacen.Leer().Pedidos.Find(x => x.Token == token);
@@ -170,8 +245,10 @@ public sealed class Tienda
     {
         if (Demostracion) return new Administracion(almacen, ajustes);
         if (string.IsNullOrWhiteSpace(conexionAdministrativa))
-            throw new ReglaException("La administración de Azure requiere una conexión interna independiente.");
+            throw new ReglaException("La administración SQL requiere una conexión interna configurada.");
+        if (SqlLocal != AzurePedidos.EsLocal(conexionAdministrativa))
+            throw new ReglaException("Las conexiones pública y administrativa deben usar el mismo entorno.");
         try { return new Administracion(new AzureAdministracion(conexionAdministrativa), ajustes); }
-        catch (ArgumentException) { throw new ReglaException("Revisa la configuración administrativa de Azure."); }
+        catch (ArgumentException) { throw new ReglaException("Revisa la configuración administrativa SQL."); }
     }
 }

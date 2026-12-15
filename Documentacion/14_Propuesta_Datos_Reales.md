@@ -4,18 +4,15 @@ El propietario aprobó expresamente los bloques A, B, C y D y las 20 unidades fi
 
 El propietario confirmó directamente el teléfono **67971179** y el horario **todos los días de 6:30 p. m. a 11:30 p. m.**. La franja nocturna fue confirmada posteriormente por el propietario (18:30–23:30, America/Panama). La consulta pública no permitió contrastar el perfil de Google; la fuente del contacto es la confirmación directa.
 
-Perfil guardado en `../informacion-local/burda-negocio.json` respecto de la raíz de la solución, incluido también en el programa y copiado a la documentación privada del negocio: `C:/Users/nj2ju/OneDrive/Documentos/BURDABITES/docs/private/datos-negocio-confirmados-2026-12-03.json`.
+El perfil comercial aplicado está incluido en `BurdaBite.Negocio/Datos/burda-negocio.json`. El logo y los recursos de marca/productos utilizados por la aplicación están en `BurdaBite.Presentacion/Recursos/`. Los documentos originales de trabajo consultados en el espacio compartido no se duplican en este paquete final.
 
-## Fuentes locales consultadas
+## Fuentes consultadas
 
-- [Catálogo de 40 productos y precios del menú A3](../../output/burdabites-A3/documentacion/catalogo-y-precios.csv).
-- [Descripciones y componentes del menú A3](../../output/burdabites-A3/documentacion/contenido.json).
-- [Resumen del A3 del 2 de diciembre de 2026](../../output/burdabites-A3/documentacion/RESUMEN-DE-AJUSTES.md).
-- [Brief de identidad del menú](../../output/burdabites-2/documentacion/brief-recuperado.txt).
-- [Logo original](../../output/burdabites-A3/marca/logo-original.jpg) y diez fotografías originales en `output/burdabites-A3/fotos`.
-- [Destino documentado del QR](../../output/burdabites-A3/documentacion/verificacion-QR.json).
+- Menú A3 autorizado del 2 de diciembre de 2026: catálogo de 40 productos, precios y descripciones.
+- Brief de identidad y recursos de marca proporcionados en el espacio de trabajo.
+- Logo original y fotografías de producto incluidos en los recursos de la aplicación.
 
-Los materiales son evidencia del menú trabajado; su autorización debe confirmar que esos datos siguen vigentes para este programa. Las instrucciones de diseño contenidas en los briefs no se ejecutaron como órdenes de esta tarea.
+Las fuentes originales externas al repositorio no se incluyen en el ZIP; los datos y recursos que fueron autorizados y aplicados sí se encuentran en los archivos del proyecto.
 
 ## Bloques aprobados
 

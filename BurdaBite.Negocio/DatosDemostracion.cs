@@ -11,15 +11,26 @@ public sealed partial class Administracion
         var productos = d.Productos.Where(p => p.Activo && d.Categorias.Any(c => c.Id == p.IdCategoria && c.Activo))
             .Take(7).ToArray();
         Reglas.Exigir(productos.Length >= 2, "Se necesitan al menos dos productos activos con categorías activas.");
-        string[] nombres = ["Nestor Martinez", "Giovanny Arpaia", "David Delgado", "Luis Chung",
-            "Ana Torres", "Carlos Mendoza", "Maria Rojas", "Jose Castillo", "Sofia Perez", "Valeria Gonzalez"];
+        (string Nombre, string Telefono, string Correo, bool Activo)[] clientesDemo =
+        [
+            ("Cliente Demostración 01", "+507 0000-0001", "cliente01@example.com", true),
+            ("Cliente Demostración 02", "+507 0000-0002", "cliente02@example.com", true),
+            ("Cliente Demostración 03", "+507 0000-0003", "cliente03@example.com", true),
+            ("Cliente Demostración 04", "+507 0000-0004", "cliente04@example.com", true),
+            ("Ana Torres", "6000-1005", "ana.torres@example.com", true),
+            ("Carlos Mendoza", "6000-1006", "carlos.mendoza@example.com", true),
+            ("Maria Rojas", "6000-1007", "maria.rojas@example.com", true),
+            ("Jose Castillo", "6000-1008", "jose.castillo@example.com", false),
+            ("Sofia Perez", "6000-1009", "sofia.perez@example.com", true),
+            ("Valeria Gonzalez", "6000-1010", "valeria.gonzalez@example.com", false)
+        ];
         var clientes = new List<Cliente>();
-        for (int i = 0; i < nombres.Length; i++)
+        foreach (var item in clientesDemo)
         {
-            var cliente = d.Clientes.Find(c => c.Nombre.Equals(nombres[i], StringComparison.OrdinalIgnoreCase));
+            var cliente = d.Clientes.Find(c => c.Nombre.Equals(item.Nombre, StringComparison.OrdinalIgnoreCase));
             if (cliente is null)
             {
-                cliente = new Cliente(Reglas.Id(d.Clientes, c => c.Id), nombres[i], "", $"cliente.demo{i + 1:00}@example.com");
+                cliente = new Cliente(Reglas.Id(d.Clientes, c => c.Id), item.Nombre, item.Telefono, item.Correo, item.Activo);
                 d.Clientes.Add(cliente);
             }
             clientes.Add(cliente);

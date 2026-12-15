@@ -37,6 +37,7 @@ partial class FormularioImportacion
         volver.FlatStyle = FlatStyle.Flat;
         volver.BackColor = Color.White;
         barra.Controls.Add(volver);
+        AcceptButton = importar;
         CancelButton = volver;
         descripcion = new Label();
         descripcion.Name = "descripcion";

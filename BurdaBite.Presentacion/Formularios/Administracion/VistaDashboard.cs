@@ -15,7 +15,7 @@ public sealed partial class VistaDashboard : UserControl
         indicadores.SizeChanged += (_, _) => AjustarVentas();
     }
 
-    private void AjustarVentas()
+    internal void AjustarVentas()
     {
         if (panel.IsDisposed || ventas.IsDisposed) return;
         int ancho = Math.Max(220, panel.ClientSize.Width - 10);
@@ -33,10 +33,15 @@ public sealed partial class VistaDashboard : UserControl
         foreach (var tarjeta in tarjetas)
         {
             tarjeta.Width = anchoTarjeta;
-            tarjeta.Height = 92;
+
             tarjeta.Padding = new Padding(12, 8, 8, 4);
+            int alto = tarjeta.Padding.Vertical;
             foreach (var etiqueta in tarjeta.Controls.OfType<Label>())
-                etiqueta.MaximumSize = new Size(Math.Max(130, anchoTarjeta - 24), 0);
+            {
+                etiqueta.MaximumSize = new Size(Math.Max(1, anchoTarjeta - tarjeta.Padding.Horizontal - etiqueta.Margin.Horizontal), 0);
+                alto += etiqueta.GetPreferredSize(etiqueta.MaximumSize).Height + etiqueta.Margin.Vertical;
+            }
+            tarjeta.Height = Math.Max((int)Math.Round(92 * DeviceDpi / 96.0), alto + 4);
         }
     }
 

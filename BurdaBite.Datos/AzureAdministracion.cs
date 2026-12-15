@@ -6,6 +6,9 @@ namespace BurdaBite.Datos;
 
 public sealed class AzureAdministracion(string configuracion)
 {
+    public bool SqlLocal => AzurePedidos.EsLocal(cadena);
+    public string Destino => AzurePedidos.Destino(cadena);
+    public Task<string> ProbarConexion() => DiagnosticoAzure.Comprobar(cadena, true);
     private readonly string cadena = AzurePedidos.Configurar(configuracion);
 
     private T Consultar<T>(string procedimiento, Func<SqlDataReader, T> leer, params (string Nombre, object Valor)[] argumentos)
@@ -36,7 +39,7 @@ public sealed class AzureAdministracion(string configuracion)
         }
         catch (SqlException e)
         {
-            throw AzurePedidos.Traducir(e);
+            throw AzurePedidos.Traducir(e, procedimiento);
         }
     }
 
@@ -52,7 +55,44 @@ public sealed class AzureAdministracion(string configuracion)
         => Ejecutar("dbo.sp_BurgerBite_Usuario_Inicial", ("@NombreCompleto", "Administración"),
             ("@UsuarioHash", usuario), ("@ContrasenaHash", clave), ("@Sal", sal));
 
+    public void CrearCuentaLocal(byte[] usuario, byte[] clave, byte[] sal) =>
+        Ejecutar("dbo.sp_BurdaBite_CuentaLocal", ("@UsuarioHash", usuario), ("@ContrasenaHash", clave), ("@Sal", sal));
+
     public bool Activo(int id) => Consultar("dbo.sp_BurgerBite_Usuario_Activo", r => r.Read(), ("@IdUsuario", id));
+
+    public ConfiguracionRestaurante Configuracion() => Consultar("dbo.sp_BurdaBite_Configuracion", r => r.Read()
+        ? new ConfiguracionRestaurante(r.GetString(0), r.GetInt32(1), r.GetInt32(2))
+        : throw new ReglaException("Falta la configuración central del restaurante."));
+
+    public void GuardarConfiguracion(ConfiguracionRestaurante valor, int usuario) =>
+        Ejecutar("dbo.sp_BurdaBite_ConfiguracionGuardar", ("@IdUsuario", usuario), ("@Contacto", valor.Contacto),
+            ("@ActualizacionCocina", valor.ActualizacionCocinaSegundos), ("@Demora", valor.DemoraMinutos));
+
+    public InventarioInsumos Insumos(int usuario) => Consultar("dbo.sp_BurdaBite_Insumos", r =>
+    {
+        var insumos = new List<Insumo>();
+        var recetas = new List<RecetaInsumo>();
+        var movimientos = new List<MovimientoInsumo>();
+        LeerFilas(r, insumos, x => new Insumo(x.GetInt32(0), x.GetString(1), x.GetString(2),
+            x.GetDecimal(3), x.GetDecimal(4), x.GetBoolean(5)));
+        LeerFilas(r, recetas, x => new RecetaInsumo(x.GetInt32(0), x.GetInt32(1), x.GetString(2), x.GetString(3),
+            x.GetDecimal(4), x.GetString(5), x.GetBoolean(6)));
+        LeerFilas(r, movimientos, x => new MovimientoInsumo(x.GetString(1), x.GetString(2),
+            x.GetDecimal(3), x.GetDecimal(4), x.GetString(5), x.GetDateTime(6)));
+        return new InventarioInsumos(insumos.ToArray(), recetas.ToArray(), movimientos.ToArray());
+    }, ("@IdUsuario", usuario));
+
+    public void Guardar(Insumo valor, int usuario) => Ejecutar("dbo.sp_BurdaBite_InsumoGuardar",
+        ("@IdUsuario", usuario), ("@IdInsumo", valor.Id), ("@Nombre", valor.Nombre),
+        ("@Unidad", valor.Unidad), ("@Minimo", valor.Minimo), ("@Activo", valor.Activo));
+
+    public void MoverInsumo(int id, string tipo, decimal cantidad, string motivo, int usuario) =>
+        Ejecutar("dbo.sp_BurdaBite_InsumoMover", ("@IdUsuario", usuario), ("@IdInsumo", id),
+            ("@Tipo", tipo), ("@Cantidad", cantidad), ("@Motivo", motivo));
+
+    public void GuardarReceta(int producto, int insumo, decimal cantidad, int usuario) =>
+        Ejecutar("dbo.sp_BurdaBite_RecetaGuardar", ("@IdUsuario", usuario), ("@IdProducto", producto),
+            ("@IdInsumo", insumo), ("@Cantidad", cantidad));
 
     public EstadoDemo Leer() => Consultar("dbo.sp_BurgerBite_Administracion", r =>
     {
@@ -60,17 +100,25 @@ public sealed class AzureAdministracion(string configuracion)
         LeerFilas(r, datos.Categorias, x => new Categoria(x.GetInt32(0), x.GetString(1), x.GetString(2), x.GetBoolean(3)));
         LeerFilas(r, datos.Productos, x => new Producto(x.GetInt32(0), x.GetInt32(1), x.GetString(2), x.GetString(3),
             x.GetString(4), x.GetDecimal(5), x.GetInt32(6), x.GetInt32(7), x.GetBoolean(8), x.GetString(9)));
-        LeerFilas(r, datos.Clientes, x => new Cliente(x.GetInt32(0), x.GetString(1), x.GetString(2), x.GetString(3), x.GetBoolean(4)));
-        LeerFilas(r, datos.Promociones, x => new Promocion(x.GetInt32(0), x.GetInt32(1), x.GetString(2), x.GetDecimal(3),
-            x.GetDateTime(4), x.GetDateTime(5), x.GetBoolean(6)));
+        LeerFilas(r, datos.Clientes, x => new Cliente(x.GetInt32(0), x.GetString(1),
+            x.IsDBNull(2) ? "" : x.GetString(2), x.IsDBNull(3) ? "" : x.GetString(3), x.GetBoolean(4)));
+        LeerFilas(r, datos.Promociones, x =>
+        {
+            int idProducto = x.GetInt32(1);
+            return new Promocion(x.GetInt32(0), idProducto, x.GetString(2), x.GetDecimal(3),
+                x.GetDateTime(4), x.GetDateTime(5), x.GetBoolean(6))
+            {
+                ProductoNombre = datos.Productos.FirstOrDefault(p => p.Id == idProducto)?.Nombre ?? $"Producto #{idProducto}"
+            };
+        });
         LeerFilas(r, datos.Metas, x => new Meta(x.GetInt32(0), x.GetString(1), x.GetString(2), x.GetDecimal(3),
             x.GetDateTime(4), x.GetDateTime(5), x.GetBoolean(6)));
         LeerFilas(r, datos.Movimientos, x => new Movimiento(x.GetInt32(0), x.GetString(1), x.GetInt32(2), x.GetInt32(3),
             x.GetInt32(4), x.GetString(5), x.GetDateTime(6)));
         LeerFilas(r, datos.Pedidos, x => new Pedido(x.GetInt32(0), x.GetDateTime(1), x.GetString(2), x.GetString(3),
-            x.GetString(4), x.GetDecimal(5), x.GetDecimal(6), [], [], [], "", Guid.Empty));
-        var lineas = LeerGrupo(r, x => (Linea: new LineaPedido(x.GetInt32(1), x.GetString(2), x.GetString(3),
-            x.GetInt32(4), x.GetDecimal(5), x.IsDBNull(6) ? 0 : x.GetDecimal(6)), SinDescuento: x.IsDBNull(6)));
+            x.GetString(4), x.GetDecimal(5), x.GetDecimal(6), [], [], [], "", Guid.Empty) { Archivado = x.FieldCount > 7 && x.GetBoolean(7), Cliente = x.FieldCount > 8 ? x.GetString(8) : "", MetodoPagoElegido = x.FieldCount > 9 ? x.GetString(9) : "" });
+        var lineas = LeerGrupo(r, x => new LineaPedido(x.GetInt32(1), x.GetString(2), x.GetString(3),
+            x.GetInt32(4), x.GetDecimal(5), x.IsDBNull(6) ? 0 : x.GetDecimal(6)) { DescuentoInformado = !x.IsDBNull(6) });
         var historial = LeerGrupo(r, x => new Historial(x.GetString(1), x.GetDateTime(2), x.GetString(3)));
         var pagos = LeerGrupo(r, x => new Pago(x.GetInt32(1), x.GetString(2), x.GetDecimal(3), x.GetString(4),
             x.GetString(5), x.GetDateTime(6), x.IsDBNull(7) ? null : x.GetDateTime(7)));
@@ -81,8 +129,8 @@ public sealed class AzureAdministracion(string configuracion)
             var p = datos.Pedidos[i];
             datos.Pedidos[i] = p with
             {
-                Lineas = lineas[p.Id].Select(x => x.Linea).ToArray(),
-                DescuentoPorLineaDisponible = p.Descuento == 0 || !lineas[p.Id].Any(x => x.SinDescuento) && lineas.Contains(p.Id),
+                Lineas = lineas[p.Id].ToArray(),
+                DescuentoPorLineaDisponible = p.Descuento == 0 || lineas.Contains(p.Id) && lineas[p.Id].All(x => x.DescuentoInformado),
                 Historial = historial[p.Id].ToArray(),
                 Pagos = pagos[p.Id].ToArray()
             };
@@ -126,6 +174,8 @@ public sealed class AzureAdministracion(string configuracion)
     public void Inventario(int producto, string tipo, int cantidad, string motivo, int usuario)
         => Ejecutar("dbo.sp_Inventario_Movimiento", ("@IdProducto", producto), ("@TipoMovimiento", tipo),
             ("@Cantidad", cantidad), ("@Motivo", motivo), ("@IdUsuario", usuario));
+    public void Archivar(int pedido, bool archivar, int usuario)
+        => Ejecutar("dbo.sp_Pedido_Archivar", ("@IdPedido", pedido), ("@Archivado", archivar), ("@IdUsuario", usuario));
     public void EstadoPedido(int pedido, string anterior, string nuevo, string motivo, int usuario)
         => Ejecutar("dbo.sp_Pedido_CambiarEstado", ("@IdPedido", pedido), ("@EstadoEsperado", anterior),
             ("@EstadoNuevo", nuevo), ("@Motivo", motivo), ("@IdUsuario", usuario));

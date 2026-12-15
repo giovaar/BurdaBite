@@ -2,6 +2,13 @@ using BurdaBite.Entidades;
 
 namespace BurdaBite.Negocio;
 
+public enum CampoPedido { Modalidad, Pago, Cliente, Telefono, Direccion, Observaciones }
+
+public sealed class CampoPedidoException(CampoPedido campo, string mensaje) : ReglaException(mensaje)
+{
+    public CampoPedido Campo { get; } = campo;
+}
+
 public static class DatosEntrega
 {
     private const string Cabecera = "[Datos del pedido]\n";
@@ -11,24 +18,38 @@ public static class DatosEntrega
     {
         datos ??= new();
         datos = datos with { Nombre = datos.Nombre.Trim(), Telefono = datos.Telefono.Trim(), Direccion = datos.Direccion.Trim() };
-        Reglas.Texto(datos.Nombre, 100, false);
-        Reglas.Texto(datos.Telefono, 25, false);
-        Reglas.Texto(datos.Direccion, 250, false);
-        Reglas.Exigir(!new[] { datos.Nombre, datos.Telefono, datos.Direccion }.Any(x => x.Contains('\n') || x.Contains('\r')),
-            "Escribe el nombre, teléfono y dirección en una sola línea.");
-        Reglas.Exigir(datos.Telefono.Length == 0 || datos.Telefono.Count(char.IsDigit) >= 7,
-            "Introduce un teléfono válido con al menos 7 dígitos.");
-        Reglas.Exigir(modalidad != "Delivery" || datos.Telefono.Length > 0 && datos.Direccion.Length > 0,
-            "Para Delivery, indica teléfono y dirección de entrega.");
+        ValidarLinea(datos.Nombre, 100, CampoPedido.Cliente, "el nombre del cliente");
+        ValidarLinea(datos.Telefono, 25, CampoPedido.Telefono, "el teléfono");
+        if (modalidad == "Delivery")
+        {
+            ValidarLinea(datos.Direccion, 250, CampoPedido.Direccion, "la dirección");
+            if (datos.Telefono.Length == 0)
+                throw new CampoPedidoException(CampoPedido.Telefono, "Para Delivery, escribe un teléfono de contacto.");
+            if (datos.Direccion.Length == 0)
+                throw new CampoPedidoException(CampoPedido.Direccion, "Para Delivery, escribe la dirección de entrega.");
+        }
+        if (datos.Telefono.Length > 0 && (datos.Telefono.Count(char.IsDigit) < 7 ||
+            datos.Telefono.Any(c => !char.IsDigit(c) && !"+ ()-.".Contains(c))))
+            throw new CampoPedidoException(CampoPedido.Telefono, "Introduce un teléfono válido con al menos 7 dígitos.");
         return modalidad == "Delivery" ? datos : datos with { Direccion = "" };
+    }
+
+    private static void ValidarLinea(string texto, int maximo, CampoPedido campo, string etiqueta)
+    {
+        if (texto.Length > maximo || texto.Any(char.IsControl))
+            throw new CampoPedidoException(campo, $"Escribe {etiqueta} en una sola línea de hasta {maximo} caracteres.");
     }
 
     // Se conserva el contrato remoto existente: los datos viajan en Observaciones.
     public static string ParaObservaciones(string observaciones, DatosClientePedido datos)
     {
+        if (observaciones.Length > 500)
+            throw new CampoPedidoException(CampoPedido.Observaciones, "Las observaciones admiten hasta 500 caracteres.");
         if (datos == new DatosClientePedido()) return observaciones;
         string texto = $"{Cabecera}Cliente: {datos.Nombre}\nTeléfono: {datos.Telefono}\nDirección: {datos.Direccion}{Notas}{observaciones}";
-        Reglas.Exigir(texto.Length <= 500, "Los datos del pedido son demasiado largos. Acorta las observaciones o la dirección.");
+        if (texto.Length > 500)
+            throw new CampoPedidoException(CampoPedido.Observaciones,
+                "Los datos del pedido son demasiado largos. Acorta las observaciones o la dirección.");
         return texto;
     }
 

@@ -17,7 +17,7 @@ Codigo,Nombre,Categoria,Precio,Descripcion,StockMinimo
 BEB-001,"Limonada, 12 oz",Bebidas,2.50,"Limón y hielo",4
 ```
 
-Usa UTF-8, comas y separador decimal de punto. El importador admite comillas, comas y saltos de línea dentro de campos con comillas mediante `TextFieldParser`. El archivo incorpora productos nuevos con stock cero. Registra las existencias iniciales desde Inventario. Las herramientas usan la demostración local o la administración de Azure según el modo. El TVP de importación propuesto y el resto de contratos conectados requieren validación. En datos anteriores que solo contienen descuento total, los informes por producto o categoría solicitan otro rango o agrupación.
+Usa UTF-8, comas y separador decimal de punto. El importador admite comillas, comas y saltos de línea dentro de campos con comillas mediante `TextFieldParser`. El archivo incorpora productos nuevos con stock cero. Registra las existencias iniciales desde Inventario. En ejecución normal las herramientas usan Azure SQL. La integración con estos contratos se comprobó en LocalDB. El responsable debe cotejar los permisos efectivos en Azure. En datos anteriores que solo contienen descuento total, los informes por producto o categoría muestran bruto y unidades, dejan el neto sin informar y explican que no se distribuye el descuento.
 
 ## Tecnologías elegidas
 

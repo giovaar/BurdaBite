@@ -1,4 +1,4 @@
-using BurdaBite.Controles;
+﻿using BurdaBite.Controles;
 using BurdaBite.Entidades;
 using BurdaBite.Negocio;
 
@@ -8,20 +8,75 @@ public sealed partial class FormularioAdministracion : Form
 {
     private readonly Negocio.Administracion admin = null!;
     private bool refrescandoCocina;
+    private (Button Boton, string Texto)[] secciones = [];
+    private bool? contraccionManual;
     private int demoraMinutos = 30;
 
     public FormularioAdministracion()
     {
         InitializeComponent();
-        foreach (var boton in lateral.Controls.OfType<Button>()) boton.Paint += Ilustraciones.IconoNavegacion;
-        Load += (_, _) => Tema.Aplicar(this);
+        secciones = lateral.Controls.OfType<Button>().Select(b => (b, b.Text)).ToArray();
+        foreach (var (boton, texto) in secciones.Append((botonSalir, botonSalir.Text)))
+        {
+            boton.AccessibleName = texto;
+            boton.Paint += Ilustraciones.IconoNavegacion;
+            Tema.Navegacion(boton, false);
+        }
+        Tema.Navegacion(contraer, false);
+        Resize += (_, _) => AjustarNavegacion();
+        marca.Padding = new Padding(42, 0, 0, 0);
+        marca.Paint += (_, e) => Ilustraciones.DibujarMarca(e.Graphics, new Rectangle(4, 0, 32, 32), fondoOscuro: true);
+        Load += (_, _) => { Tema.Aplicar(this); AjustarNavegacion(); };
+    }
+
+    private void AlContraer(object? sender, EventArgs e)
+    {
+        contraccionManual = !(contraccionManual ?? (ClientSize.Width * 96 / DeviceDpi < 980));
+        AjustarNavegacion();
+    }
+
+    private void AjustarNavegacion()
+    {
+        bool compacto = contraccionManual ?? (ClientSize.Width * 96 / DeviceDpi < 980);
+        int ancho = (compacto ? 58 : 220) * DeviceDpi / 96;
+        if (marcoLateral.Width == ancho && secciones[0].Boton.Text.Length == (compacto ? 0 : secciones[0].Texto.Length)) return;
+        marcoLateral.SuspendLayout();
+        try
+        {
+            marcoLateral.Width = ancho;
+            contraer.Text = compacto ? "≡" : "≡   Navegación";
+            botonSalir.Text = compacto ? "" : "Cerrar sesión";
+            marca.Visible = !compacto;
+            foreach (var etiqueta in lateral.Controls.OfType<Label>().Where(l => l != marca)) etiqueta.Visible = !compacto;
+            foreach (var (boton, texto) in secciones)
+            {
+                boton.Text = compacto ? "" : texto;
+                boton.Width = (compacto ? 30 : 170) * DeviceDpi / 96;
+                boton.MinimumSize = Size.Empty;
+            }
+        }
+        finally { marcoLateral.ResumeLayout(true); }
     }
 
     internal FormularioAdministracion(Negocio.Administracion admin) : this()
     {
         this.admin = admin;
-        if (!admin.Demostracion) pie.Text = "  Administración · Azure SQL";
-        AplicarConfiguracion();
+        pie.Text = $"  {admin.Destino} · {(admin.Demostracion ? "Demostración activa" : "Sesión iniciada")}";
+        var conexion = new System.Windows.Forms.Timer(components!) { Interval = 60000 };
+        conexion.Tick += async (_, _) => await VerificarConexion();
+        Shown += async (_, _) => { await VerificarConexion(); if (!IsDisposed) conexion.Start(); };
+        try { AplicarConfiguracion(); }
+        catch (ReglaException error) { Diagnostico.RegistrarError("Configuración de cocina", error); }
+    }
+
+    private async Task VerificarConexion()
+    {
+        var resultado = await admin.ProbarConexion();
+        if (IsDisposed) return;
+        string estado = admin.Demostracion ? "Demostración activa"
+            : resultado.Contains("Contratos inspeccionados compatibles.", StringComparison.Ordinal) ? "Conectado"
+            : resultado.StartsWith("Conexión disponible", StringComparison.Ordinal) ? "Contrato SQL incompleto" : "Conexión no disponible";
+        pie.Text = $"  {admin.Destino} · {estado}";
     }
 
     private void AplicarConfiguracion()
@@ -55,12 +110,10 @@ public sealed partial class FormularioAdministracion : Form
         cocina.Stop();
         tablero = null;
         encabezado.Text = titulo;
-        var activo = lateral.Controls.OfType<Button>().FirstOrDefault(b => titulo.StartsWith(b.Text, StringComparison.Ordinal));
+        var activo = secciones.FirstOrDefault(b => titulo.StartsWith(b.Texto, StringComparison.Ordinal)).Boton;
         foreach (var boton in lateral.Controls.OfType<Button>())
         {
-            boton.BackColor = boton == activo ? Tema.Amarillo : Tema.Carbon;
-            boton.ForeColor = boton == activo ? Tema.Carbon : Color.White;
-            boton.FlatAppearance.MouseOverBackColor = ControlPaint.Light(boton.BackColor, 0.85f);
+            Tema.Navegacion(boton, boton == activo);
         }
         Tema.Vaciar(contenido);
     }
@@ -76,8 +129,18 @@ public sealed partial class FormularioAdministracion : Form
     private void Seguro(Action accion)
     {
         try { accion(); }
-        catch (ReglaException e) { MessageBox.Show(this, e.Message, Text); }
-        catch (Exception) { MessageBox.Show(this, "No se pudo completar la operación.", Text); }
+        catch (ReglaException e)
+        {
+            string mensaje = e.Message;
+            MessageBox.Show(this, mensaje, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception error)
+        {
+            BurdaBite.Negocio.Diagnostico.RegistrarError("Administracion.Seguro", error);
+            MessageBox.Show(this,
+                $"No se pudo completar la operación. Los detalles se guardaron en:\n{BurdaBite.Negocio.Diagnostico.RutaLog}",
+                Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void Accion(Control barra, string texto, Action accion) => barra.Controls.Add(Tema.Boton(texto, () => Seguro(accion)));
@@ -217,6 +280,7 @@ public sealed partial class FormularioAdministracion : Form
             if (e.Abrir(this, () => admin.Guardar(new Cliente(actual?.Id ?? 0, nombre.Text.Trim(), telefono.Text.Trim(),
                 correo.Text.Trim(), activo)))) Clientes();
         }, x => x.Activo, (x, activo) => admin.Guardar(x with { Activo = activo }), Clientes);
+
     }
 
     private void Inventario()
@@ -225,6 +289,8 @@ public sealed partial class FormularioAdministracion : Form
         var vista = new VistaInventario();
         vista.productos.DataSource = admin.Productos();
         vista.historial.DataSource = admin.Movimientos();
+        vista.insumos.Visible = !admin.Demostracion;
+        vista.insumos.Click += (_, _) => Seguro(Insumos);
         vista.Registrar += (_, _) => Seguro(() => RegistrarMovimiento(Elegido<Producto>(vista.productos), Inventario));
         Mostrar(vista);
     }
@@ -251,7 +317,11 @@ public sealed partial class FormularioAdministracion : Form
     private void Promociones()
     {
         var productos = admin.Productos();
-        Lista<Promocion>("Promociones", admin.Promociones(), null, actual =>
+        var promociones = admin.Promociones().Select(p => p with
+        {
+            ProductoNombre = productos.FirstOrDefault(x => x.Id == p.IdProducto)?.Nombre ?? $"Producto #{p.IdProducto}"
+        }).ToArray();
+        Lista<Promocion>("Promociones", promociones, null, actual =>
         {
             if (productos.Length == 0) throw new ReglaException("Registra primero un producto.");
             var campos = new CamposPromocion();
@@ -269,7 +339,31 @@ public sealed partial class FormularioAdministracion : Form
             var activo = actual?.Activo ?? true;
             if (e.Abrir(this, () => admin.Guardar(new Promocion(actual?.Id ?? 0, productos[producto.SelectedIndex].Id,
                 etiqueta.Text.Trim(), porcentaje.Value, inicio.Value.AddHours(5), fin.Value.AddHours(5), activo)))) Promociones();
-        }, x => x.Activo, (x, activo) => admin.Guardar(x with { Activo = activo }), Promociones);
+        }, x => x.Activo, (x, activo) => admin.Guardar(x with { Activo = activo }), Promociones, preparar: vista =>
+        {
+            vista.tabla.DataBindingComplete += (_, _) =>
+            {
+                foreach (DataGridViewColumn columna in vista.tabla.Columns)
+                {
+                    bool tecnica = columna.DataPropertyName is "IdProducto" or "Inicio" or "Fin";
+                    columna.Visible = !tecnica;
+                    if (columna.DataPropertyName == "ProductoNombre") columna.HeaderText = "Producto";
+                    if (columna.DataPropertyName is "InicioPanama" or "FinPanama")
+                    {
+                        columna.HeaderText = columna.DataPropertyName == "InicioPanama" ? "Inicio (Panamá)" : "Fin (Panamá)";
+                        columna.ValueType = typeof(string);
+                        columna.DefaultCellStyle.Format = "";
+                    }
+                }
+                if (vista.tabla.Columns["Id"] is { } id) id.DisplayIndex = 0;
+                if (vista.tabla.Columns["Nombre"] is { } nombre) nombre.DisplayIndex = 1;
+                if (vista.tabla.Columns["ProductoNombre"] is { } productoColumna) productoColumna.DisplayIndex = 2;
+                if (vista.tabla.Columns["Porcentaje"] is { } porcentajeColumna) porcentajeColumna.DisplayIndex = 3;
+                if (vista.tabla.Columns["InicioPanama"] is { } inicioColumna) inicioColumna.DisplayIndex = 4;
+                if (vista.tabla.Columns["FinPanama"] is { } finColumna) finColumna.DisplayIndex = 5;
+                if (vista.tabla.Columns["Activo"] is { } activoColumna) activoColumna.DisplayIndex = 6;
+            };
+        });
     }
 
     private void Configuracion()
@@ -287,9 +381,17 @@ public sealed partial class FormularioAdministracion : Form
             AplicarConfiguracion();
             vista.contacto.Text = "Contacto: " + admin.Configuracion().Contacto;
             vista.intervalo.Text = $"Cocina: cada {cocina.Interval / 1000} segundos · Demora: {demoraMinutos} minutos.";
-            MessageBox.Show(this, "Configuración guardada en esta estación.", Text);
+            MessageBox.Show(this, "Configuración guardada.", Text);
         });
-        vista.origen.Text = admin.Demostracion ? "Origen actual: demostración local." : "Origen actual: Azure SQL.";
+        vista.origen.Text = admin.Destino;
+        var probar = Tema.Boton("Probar conexión", async () =>
+        {
+            string resultado = await admin.ProbarConexion();
+            if (!IsDisposed) MessageBox.Show(this, resultado, "Conexión administrativa");
+        });
+        probar.Dock = DockStyle.Bottom;
+        vista.Controls.Add(probar);
+        probar.BringToFront();
         vista.cargar.Visible = admin.Demostracion;
         vista.cargarClientes.Visible = admin.Demostracion;
         vista.cargarClientes.Click += (_, _) => Seguro(() =>
@@ -302,7 +404,7 @@ public sealed partial class FormularioAdministracion : Form
         vista.auditoria.Click += (_, _) => Seguro(() =>
         {
             var eventos = admin.Auditoria().Select(x => new { FechaPanama = FechaPanama.Local(x.Fecha), x.Operacion }).ToArray();
-            Encabezado(admin.Demostracion ? "Auditoría · Demostración local" : "Auditoría · Azure SQL");
+            Encabezado("Auditoría · " + admin.Origen);
             Mostrar(eventos.Length == 0 ? Tema.Texto("Todavía no hay operaciones registradas.") : Tema.Tabla(eventos));
         });
         vista.intervalo.Text = $"Cocina: cada {cocina.Interval / 1000} segundos · Demora: {demoraMinutos} minutos.";
@@ -310,7 +412,7 @@ public sealed partial class FormularioAdministracion : Form
         {
             if (MessageBox.Show(this, "¿Agregar registros ficticios a la demostración local?", Text, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             admin.CargarDatosAcademicos();
-            MessageBox.Show(this, "Se agregaron 40 ventas históricas y un pedido demorado.", Text);
+            MessageBox.Show(this, "El escenario comercial quedó completo: 200 pedidos en 90 días, sin duplicar registros previos.", Text);
         });
         Mostrar(vista);
     }

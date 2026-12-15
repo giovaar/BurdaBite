@@ -7,11 +7,14 @@ partial class VistaCarrito
     private Label tituloCarrito = null!;
     private Label subtituloCarrito = null!;
     internal Label vacioCarrito = null!;
+    internal Button volverMenu = null!;
     internal FlowLayoutPanel lineasCarrito = null!;
     internal FlowLayoutPanel opcionesCarrito = null!;
     internal Label totalCarrito = null!;
     private Label etiquetaModalidad = null!;
     internal ComboBox modo = null!;
+    internal ComboBox metodoPago = null!;
+    private Label etiquetaMetodo = null!;
     private Label etiquetaNotas = null!;
     internal TextBox notas = null!;
     internal Button vaciar = null!;
@@ -35,11 +38,14 @@ partial class VistaCarrito
         tituloCarrito = new Label();
         subtituloCarrito = new Label();
         vacioCarrito = new Label();
+        volverMenu = new Button();
         lineasCarrito = new FlowLayoutPanel();
         opcionesCarrito = new FlowLayoutPanel();
         totalCarrito = new Label();
         etiquetaModalidad = new Label();
         modo = new ComboBox();
+        metodoPago = new ComboBox();
+        etiquetaMetodo = new Label();
         etiquetaNotas = new Label();
         notas = new TextBox();
         vaciar = new Button();
@@ -81,6 +87,18 @@ partial class VistaCarrito
         vacioCarrito.BackColor = Color.White;
         vacioCarrito.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         vacioCarrito.AutoSize = true;
+
+        volverMenu.Name = "volverMenu";
+        volverMenu.Text = "Explorar el menú";
+        volverMenu.Dock = DockStyle.Top;
+        volverMenu.Height = 44;
+        volverMenu.Margin = new Padding(12, 0, 12, 12);
+        volverMenu.FlatStyle = FlatStyle.Flat;
+        volverMenu.FlatAppearance.BorderSize = 0;
+        volverMenu.BackColor = Color.FromArgb(255, 183, 3);
+        volverMenu.ForeColor = Color.FromArgb(23, 23, 23);
+        volverMenu.Cursor = Cursors.Hand;
+        volverMenu.Click += EmitirAlVolverMenu;
         
         lineasCarrito.Name = "lineasCarrito";
         lineasCarrito.FlowDirection = FlowDirection.TopDown;
@@ -103,6 +121,14 @@ partial class VistaCarrito
         subtotales.Margin = new Padding(4, 4, 4, 10);
         opcionesCarrito.Controls.Add(etiquetaModalidad);
         opcionesCarrito.Controls.Add(modo);
+        etiquetaMetodo.Name = "etiquetaMetodo";
+        etiquetaMetodo.Text = "Método de pago";
+        etiquetaMetodo.AutoSize = true;
+        metodoPago.Name = "metodoPago";
+        metodoPago.AccessibleName = "Método de pago";
+        metodoPago.DropDownStyle = ComboBoxStyle.DropDownList;
+        opcionesCarrito.Controls.Add(etiquetaMetodo);
+        opcionesCarrito.Controls.Add(metodoPago);
         opcionesCarrito.Controls.Add(etiquetaCliente);
         opcionesCarrito.Controls.Add(cliente);
         opcionesCarrito.Controls.Add(etiquetaTelefono);
@@ -252,6 +278,7 @@ partial class VistaCarrito
         productos.Name = "productos";
         productos.Dock = DockStyle.Fill;
         productos.Controls.Add(lineasCarrito);
+        productos.Controls.Add(volverMenu);
         productos.Controls.Add(vacioCarrito);
         productos.Padding = new Padding(0, 0, 12, 0);
         panel.Controls.Add(productos, 0, 2);

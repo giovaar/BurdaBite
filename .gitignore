@@ -7,6 +7,10 @@ TestResults/
 # Estado local de IDE y herramientas
 .vs/
 .vscode/
+.cache/
+__pycache__/
+.pytest_cache/
+*.pyc
 *.user
 *.suo
 *.rsuser
@@ -22,6 +26,16 @@ TestResults/
 **/*.private.json
 **/secrets.json
 **/appsettings.Development.json
+**/credentials.*
+**/credenciales.*
+**/passwords.*
+**/contraseñas.*
+**/connectionStrings.*
+*.pfx
+*.p12
+*.pem
+*.key
+*.dpapi
 
 # Datos de ejecución y exportaciones locales
 *.csv
@@ -40,6 +54,15 @@ demo.json.tmp
 *.bacpac
 *.dacpac
 *.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.xz
+/PaqueteAcademico/
+/Distribucion_Final/
 
 # Temporales y registros
 *.tmp
@@ -49,6 +72,18 @@ demo.json.tmp
 *.pdb
 *.dll
 *.exe
+*.vsidx
+*.dtbcache*
+*.futdcache*
 ~$*
 .DS_Store
 Thumbs.db
+*.local.sql
+
+# Material académico original y respaldos de publicación
+/Entrega/
+*.bundle
+/Documentacion/PF_GNN*
+/Documentacion/Documentacion_BurdaBite.docx
+/Documentacion/Documentacion_BurdaBite.pdf
+/Documentacion/Evidencias/RecursosDocumento/

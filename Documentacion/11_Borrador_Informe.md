@@ -1,4 +1,6 @@
-# Informe académico editable de BurdaBite
+# Informe académico editable de BURDABITES
+
+Copia pública. Autoría del equipo BurdaBite, Universidad Tecnológica de Panamá.
 
 > **Nota de edición — retirar antes de entregar.** Trasladar el contenido a Word, sustituir todos los campos `[PENDIENTE...]` y eliminar las instrucciones editoriales. Configurar hoja carta (8.5 × 11), Arial 11, interlineado sencillo, espacio anterior de 6 puntos y texto justificado. Aplicar Título 1 y Título 2, insertar índices automáticos de contenido e ilustraciones y colocar el título debajo de cada captura. El enunciado exige un mínimo de diez páginas sin contar anexos; comprobar la extensión solamente después de insertar tablas, diagramas y capturas definitivas. Exportar el PDF desde el Word revisado.
 
@@ -13,17 +15,17 @@
 **PROYECTO FINAL**  
 **Herramientas de Programación Aplicada III**
 
-## BurdaBite
+## BURDABITES
 
 **Sistema de gestión para un restaurante venezolano de comida rápida**
 
-[PENDIENTE: insertar logotipo definitivo del negocio y distinguirlo de cualquier marca tipográfica provisional.]
+El negocio utiliza el logotipo original autorizado en `Recursos/Marca/logo-original.jpg`, la marca comercial **BURDABITES** y el eslogan **«Sabor que se queda»**. BurdaBite se conserva como nombre técnico de la solución.
 
 | Campo | Información |
 |---|---|
-| Integrantes | Giovanny [apellido y cédula pendientes]; Néstor [apellido y cédula pendientes]; David [apellido y cédula pendientes]; Luis [apellido y cédula pendientes]; [PENDIENTE: resolver el quinto integrante exigido con el docente]. |
+| Integrantes | Integrante B [apellido y cédula pendientes]; Integrante A [apellido y cédula pendientes]; Integrante C [apellido y cédula pendientes]; Integrante D [apellido y cédula pendientes]; [PENDIENTE: resolver el quinto integrante exigido con el docente]. |
 | Grupo | [PENDIENTE: número de grupo]. |
-| Facilitador | Ing. Misael A. Reyes A. |
+| Facilitador | Docente del curso |
 | Fecha | [PENDIENTE: fecha de entrega]. |
 | Nombre del archivo | [PENDIENTE: aplicar `PF_GNN – (Inicial Apellido, Nombre – Inicial Apellido, Nombre – …)` con los datos reales]. |
 
@@ -47,12 +49,12 @@ El sistema se desarrolla en C# con Windows Forms. La lógica de negocio concentr
 
 # 2. Nombre e identidad del negocio
 
-El nombre utilizado para el sistema y el negocio es **BurdaBite**. La interfaz incluye una identidad visual en la bienvenida y en el acceso administrativo, además de recursos gráficos locales para acompañar el catálogo.
+El nombre comercial del negocio es **BURDABITES** y el nombre técnico de la solución es **BurdaBite**. La interfaz incluye el logotipo original autorizado, el eslogan «Sabor que se queda», fotografías propias del catálogo y una paleta coherente en la bienvenida y la administración.
 
 [PENDIENTE DEL EQUIPO: explicar con palabras propias el significado del nombre, la intención del logotipo, los colores elegidos y su relación con el restaurante. Confirmar que el logotipo definitivo aparezca tanto en el login como en el formulario principal.]
 
 [PENDIENTE DE EVIDENCIA REAL: insertar captura de la pantalla principal con la identidad definitiva.]  
-**Ilustración 1. Identidad de BurdaBite en el formulario principal.**
+**Ilustración 1. Identidad de BURDABITES en el formulario principal.**
 
 # 3. Objetivos
 
@@ -82,7 +84,7 @@ Desarrollar un sistema de escritorio que facilite la toma y el seguimiento de pe
 - Gestión de pedidos, detalle, historial, etapas de cocina, cancelación y registro administrativo de pagos.
 - Administración de promociones y metas comerciales.
 - Evolución de ventas, informes por período y agrupación, estadísticas, alertas, exportación e importación CSV y vista previa del comprobante.
-- Escenario académico ficticio para demostrar catálogos, 40 ventas históricas y casos que activan las herramientas.
+- Escenario comercial ficticio e idempotente para demostrar catálogos, 200 pedidos en 90 días y casos que activan las herramientas.
 
 ## 4.2 Funciones no comprendidas
 
@@ -103,10 +105,10 @@ La siguiente tabla es únicamente una **propuesta de revisión**. Debe sustituir
 
 | Integrante | Parte propuesta para revisión | Confirmación pendiente |
 |---|---|---|
-| Giovanny | Solución, dependencias, acceso SQL y conexión. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
-| Néstor | Sesiones, pedidos, stock y pagos. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
-| David | Interfaz pública, gestión y cocina. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
-| Luis | CSV, informes, metas, alertas y comprobantes. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
+| Integrante B | Solución, dependencias, acceso SQL y conexión. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
+| Integrante A | Sesiones, pedidos, stock y pagos. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
+| Integrante C | Interfaz pública, gestión y cocina. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
+| Integrante D | CSV, informes, metas, alertas y comprobantes. | [PENDIENTE: parte realmente desarrollada y herramienta que explica]. |
 | [Quinto integrante por resolver] | [PENDIENTE]. | [PENDIENTE: composición de cinco con el docente]. |
 
 El Anexo A del documento final debe contener una fila por estudiante con integrante, cédula, parte desarrollada y herramienta que explica. Todos deben comprender también las partes de sus compañeros para la pregunta individual al azar.
@@ -149,7 +151,7 @@ La interfaz envía la modalidad, las observaciones y las líneas seleccionadas a
 
 # 7. Base de datos
 
-El modelo local conocido contiene doce tablas: `Usuario`, `Categoria`, `Producto`, `Cliente`, `Pedido`, `DetallePedido`, `Pago`, `MovimientoInventario`, `HistorialPedido`, `MetaVenta`, `Promocion` y `Auditoria`. El contrato público incremental propone además `PedidoSeguimiento`. Las claves primarias identifican los registros y las claves foráneas relacionan los movimientos con sus catálogos y responsables.
+El modelo instalado contiene trece tablas: `Usuario`, `Categoria`, `Producto`, `Cliente`, `Pedido`, `DetallePedido`, `Pago`, `MovimientoInventario`, `HistorialPedido`, `MetaVenta`, `Promocion`, `Auditoria` y `PedidoSeguimiento`. Las claves primarias identifican los registros y las claves foráneas relacionan los movimientos con sus catálogos y responsables.
 
 `Categoria` agrupa a `Producto`. `Pedido` contiene líneas de `DetallePedido`, recibe pagos y conserva su historial. Los movimientos de inventario indican producto, cantidad, existencias anterior y nueva, motivo y fecha. `PedidoSeguimiento` vincula una solicitud y un token privado con un pedido. Las ventas y los pagos proporcionan fecha y monto para los informes y metas.
 
@@ -160,7 +162,7 @@ Las definiciones incluyen restricciones `NOT NULL`, valores únicos para código
 
 Los procedimientos se agrupan en operaciones públicas de menú, pedido y seguimiento; mantenimiento de catálogos; pedidos administrativos; inventario; pagos; metas; reportes; alertas; comprobante e importación. Las llamadas se realizan desde Datos con parámetros.
 
-**Estado de validación:** la sintaxis de 14 archivos SQL y del instalador fue analizada localmente con ScriptDom, sin errores sintácticos registrados. Esto no prueba ejecución ni compatibilidad remota. [PENDIENTE: ejecutar el script único final en una base local desechable y contrastar los objetos de Azure antes de cualquier migración autorizada.]
+**Estado de validación:** el script único autocontenido se ejecutó correctamente en una instancia LocalDB desechable. Creó 13 tablas, 15 relaciones, 25 restricciones CHECK y 48 procedimientos; `DBCC CHECKCONSTRAINTS` no reportó infracciones y la prueba pedido/pago terminó con ROLLBACK. Azure permanece pendiente de contraste y autorización.
 
 # 8. Seguridad del inicio de sesión
 
@@ -193,7 +195,7 @@ Una contraseña olvidada no se recupera descifrando el hash. El procedimiento co
 
 | Entrada o regla | Validación aplicada |
 |---|---|
-| Credenciales | Contraseña inicial de al menos 12 caracteres; acceso genérico ante error, contraseña oculta y espera después de tres fallos. |
+| Credenciales | Contraseña inicial de al menos 5 caracteres en demostración local (12 en Azure); acceso genérico ante error, contraseña oculta y espera después de tres fallos. |
 | Productos y catálogos | Campos requeridos, código único, categoría válida y precio positivo. La desactivación no elimina el historial. |
 | Existencias | Cantidades coherentes con el movimiento, ausencia de stock negativo y motivo registrado. Los ajustes fijan un nuevo valor y las entradas/salidas actualizan el disponible. |
 | Carrito | Al menos una línea, producto disponible, cantidad positiva, líneas no duplicadas y stock suficiente al confirmar. |
@@ -287,21 +289,21 @@ El informe permite elegir fechas y agrupar por producto, categoría o modalidad.
 
 # 11. Datos de demostración y verificación
 
-El escenario académico genera datos ficticios para ejercitar las pantallas. Las pruebas registradas comprueban 40 ventas históricas separadas por 78 días entre la primera y la última, al menos diez categorías y clientes, una meta con avance, stock agotado y un pedido demorado. El script SQL 07 contiene una propuesta equivalente para una base local desechable.
+El escenario académico genera datos ficticios para ejercitar las pantallas. La instalación SQL comprobada contiene 10 categorías, 40 productos, 30 clientes, 200 pedidos distribuidos en 109 fechas dentro de aproximadamente 3,5 meses, 200 detalles, 199 pagos, 200 historiales y 214 movimientos de inventario, con stock bajo/agotado y pedidos demorados. El escenario JSON adicional contiene 200 pedidos en 90 días, 5 promociones y 4 metas; su segunda carga produce un archivo idéntico y conserva el trabajo posterior.
 
-[PENDIENTE: revisar y evidenciar diez registros en cada tabla que el equipo presente como catálogo, así como las fechas inicial y final de los 40 movimientos en la entrega definitiva.]
+[PENDIENTE: anexar las consultas finales de fechas, totales y coherencia de la instalación definitiva empaquetada.]
 
 ## 11.1 Resultados ya registrados
 
 | Comprobación | Resultado consignado en `PROGRESO.md` |
 |---|---|
-| Compilación Debug y Release | Cero errores y cero advertencias con SDK .NET 10.0.403 y activos NuGet existentes. |
-| Pruebas de servicios | 16 de 16 aprobadas en cada configuración en la versión actual. |
+| Compilación Debug y Release | Cero errores y cero advertencias con SDK .NET 10.0.404. |
+| Pruebas de servicios | 30/30 casos base y **31/31 en Debug y Release** al incluir el caso integral LocalDB. |
 | Interfaz programática | En Debug y Release: 6 Forms y 20 UserControls instanciados; 156 escenarios geométricos, cuatro pares de contraste y atajos de acceso por configuración. |
-| SQL | Registro anterior: 14 archivos y el instalador analizados sintácticamente con ScriptDom, sin ejecución de los lotes. Los cambios SQL de esta ronda requieren repetir el análisis y las pruebas locales. |
+| SQL | Instaladores modular y autocontenido ejecutados en instancias desechables; esquema, datos, restricciones, CRUD, herramientas y ROLLBACK comprobados. Azure sigue pendiente. |
 | Diagnóstico de Azure | Separación de modos comprobada sin conexión configurada; no constituye prueba de conectividad ni permisos. |
 
-Los dieciséis casos cubren catálogo y separación de permisos; cuenta, hash y bloqueo; promociones, stock, idempotencia y seguimiento; pagos, cocina, informes y metas; cancelación, devolución y alertas; importación y exportación; persistencia y cierre; ajustes y auditoría; pedidos simultáneos y referencia única; escenario académico y demoras; hora de Panamá y referencias académicas únicas; validación de agrupaciones, encabezados CSV y motivos de cocina; diagnóstico y separación de conexiones.
+Los casos cubren catálogo, permisos, hash y bloqueo; promociones, stock, idempotencia y seguimiento; pagos, cocina, informes y metas; cancelación y alertas; importación/exportación; persistencia y auditoría; escenarios históricos; validaciones; archivado y, en la integración LocalDB, CRUD/reactivación y las siete herramientas con datos SQL reales.
 
 ## 11.2 Casos que deben acompañarse con evidencia final
 
@@ -313,7 +315,7 @@ Los dieciséis casos cubren catálogo y separación de permisos; cuenta, hash y 
 | Acceso | Rechazo genérico, espera al tercer fallo y cierre de sesión. | [PENDIENTE: recorrido manual y captura permitida]. |
 | Pedido simultáneo o repetido | Una misma solicitud no duplica pedido ni reserva. | Caso automatizado registrado; [PENDIENTE: validación SQL conectada]. |
 | CSV inválido | Ninguna fila del lote se publica. | Caso automatizado registrado; [PENDIENTE: captura manual]. |
-| Script completo | Base, objetos, datos y administrador inicial creados sin texto plano. | [PENDIENTE: ejecución local desechable del script único final]. |
+| Script completo | Base, objetos, datos y administrador inicial creados sin texto plano. | Ejecución LocalDB satisfactoria; pendiente repetición en otra PC. |
 | Otra computadora | Restauración, compilación y ejecución desde el paquete extraído. | [PENDIENTE: equipo, fecha, pasos y resultado]. |
 | Azure | Contratos y permisos públicos/internos conforme a los objetos reales. | [PENDIENTE: pruebas autorizadas]. |
 
@@ -321,19 +323,19 @@ Los dieciséis casos cubren catálogo y separación de permisos; cuenta, hash y 
 
 > Cada estudiante debe redactar personalmente su conclusión. Incluir qué aprendió, una dificultad real y cómo la resolvió, vinculándola con la parte declarada en el Anexo A. No sustituir estos campos por una conclusión grupal atribuida a todos.
 
-## Giovanny [apellido pendiente]
+## Integrante B [apellido pendiente]
 
 [PENDIENTE DE REDACCIÓN INDIVIDUAL REAL: aprendizaje, dificultad y solución.]
 
-## Néstor [apellido pendiente]
+## Integrante A [apellido pendiente]
 
 [PENDIENTE DE REDACCIÓN INDIVIDUAL REAL: aprendizaje, dificultad y solución.]
 
-## David [apellido pendiente]
+## Integrante C [apellido pendiente]
 
 [PENDIENTE DE REDACCIÓN INDIVIDUAL REAL: aprendizaje, dificultad y solución.]
 
-## Luis [apellido pendiente]
+## Integrante D [apellido pendiente]
 
 [PENDIENTE DE REDACCIÓN INDIVIDUAL REAL: aprendizaje, dificultad y solución.]
 
@@ -354,14 +356,14 @@ Los dieciséis casos cubren catálogo y separación de permisos; cuenta, hash y 
 # Anexo A. Tabla de responsabilidades
 
 **Grupo N.°:** [PENDIENTE]  
-**Nombre del negocio:** BurdaBite
+**Nombre del negocio:** BURDABITES
 
 | Integrante | Cédula | Parte que desarrolló | Herramienta que explica |
 |---|---|---|---|
-| Giovanny [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
-| Néstor [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
-| David [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
-| Luis [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
+| Integrante B [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
+| Integrante A [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
+| Integrante C [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
+| Integrante D [apellido pendiente] | [PENDIENTE] | [PENDIENTE: contribución real] | [PENDIENTE] |
 | [PENDIENTE: quinto integrante por resolver] | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] |
 
 [PENDIENTE DEL EQUIPO: indicar junto a la tabla cuál de las tres herramientas no fue desarrollada en el Parcial por ningún integrante y cómo se verificó esa condición.]

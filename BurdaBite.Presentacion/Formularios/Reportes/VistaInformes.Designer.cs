@@ -11,6 +11,8 @@ partial class VistaInformes
     private Label hasta = null!;
     internal DateTimePicker fin = null!;
     internal Label etiquetaGrupo = null!;
+    internal ComboBox producto = null!;
+    internal ComboBox categoria = null!;
     internal ComboBox agrupacion = null!;
     internal Button consultar = null!;
     internal Button exportar = null!;
@@ -53,6 +55,10 @@ partial class VistaInformes
         filtros.WrapContents = true;
         filtros.Dock = DockStyle.Top;
         filtros.AutoSize = true;
+        producto = new ComboBox { AccessibleName = "Producto", Width = 155, DropDownStyle = ComboBoxStyle.DropDownList };
+        categoria = new ComboBox { AccessibleName = "Categoría", Width = 150, DropDownStyle = ComboBoxStyle.DropDownList };
+        filtros.Controls.Add(producto);
+        filtros.Controls.Add(categoria);
         filtros.Controls.Add(desde);
         filtros.Controls.Add(inicio);
         filtros.Controls.Add(hasta);

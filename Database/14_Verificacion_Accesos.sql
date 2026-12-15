@@ -1,4 +1,4 @@
--- Solo lectura de metadatos y permisos. Ejecutar por separado con cada identidad en BurgerBite_Dev.
+﻿-- Solo lectura de metadatos y permisos. Ejecutar por separado con cada identidad en BurgerBite_Dev.
 -- No ejecuta procedimientos ni consulta datos comerciales.
 IF DB_NAME() <> N'BurgerBite_Dev'
     THROW 50001, N'Conéctate a BurgerBite_Dev antes de verificar los accesos.', 1;
@@ -13,6 +13,10 @@ SELECT DB_NAME() AS Base, ORIGINAL_LOGIN() AS LoginActual, USER_NAME() AS Usuari
         (N'Público', N'sp_BurgerBite_Menu'),
         (N'Público', N'sp_BurgerBite_PedidoPublico'),
         (N'Público', N'sp_BurgerBite_Seguimiento'),
+        (N'Público', N'sp_BurgerBite_Comprobante'),
+        (N'Público opcional', N'sp_BurdaBite_Contacto'),
+        (N'Admin', N'sp_BurdaBite_Configuracion'),
+        (N'Admin', N'sp_BurdaBite_Insumos'),
         (N'Admin', N'sp_BurgerBite_Usuario_Verificador'),
         (N'Admin', N'sp_BurgerBite_Usuario_Activo'),
         (N'Admin', N'sp_BurgerBite_Administracion'),

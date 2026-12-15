@@ -1,4 +1,13 @@
-﻿:ON ERROR EXIT
+:ON ERROR EXIT
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+
 -- Verificar la base de datos correcta
 IF CONVERT(INT, SERVERPROPERTY('EngineEdition')) IN (5, 8) OR DB_NAME() NOT LIKE N'BurgerBite[_]Demo%'
     THROW 50001, 'Base de datos incorrecta.', 1;
@@ -519,15 +528,15 @@ BEGIN TRY
     WHERE p.Stock >= 2 AND p.Activo = 1 AND c.Activo = 1 ORDER BY p.IdProducto;
     DECLARE @Respuestas TABLE (IdPedido INT, FechaPedido DATETIME2, Estado NVARCHAR(20),
         Subtotal DECIMAL(12,2), Descuento DECIMAL(12,2), Token BINARY(32),
-        Modalidad NVARCHAR(20), Observaciones NVARCHAR(500));
+        Modalidad NVARCHAR(20), Observaciones NVARCHAR(500), MetodoPagoElegido NVARCHAR(20));
     INSERT @Respuestas EXEC dbo.sp_BurgerBite_PedidoPublico
-        @Solicitud, N'Local', @Carrito, @Observaciones = N'Contenido original';
+        @Solicitud, N'Local', @Carrito, @Observaciones = N'Contenido original', @MetodoPagoElegido = N'Yappy';
     INSERT @Respuestas EXEC dbo.sp_BurgerBite_PedidoPublico
-        @Solicitud, N'Para llevar', @Carrito, @Observaciones = N'Contenido cambiado';
+        @Solicitud, N'Para llevar', @Carrito, @Observaciones = N'Contenido cambiado', @MetodoPagoElegido = N'Tarjeta';
     IF (SELECT COUNT(*) FROM @Respuestas) <> 2
        OR (SELECT COUNT(*) FROM (SELECT DISTINCT IdPedido, Token FROM @Respuestas) AS r) <> 1
        OR EXISTS (SELECT 1 FROM @Respuestas
-           WHERE Modalidad <> N'Local' OR Observaciones <> N'Contenido original')
+           WHERE Modalidad <> N'Local' OR Observaciones <> N'Contenido original' OR MetodoPagoElegido <> N'Yappy')
         THROW 50997, N'El reintento no conservó el pedido, token y contenido original.', 1;
     DECLARE @Token BINARY(32) = (SELECT TOP (1) Token FROM @Respuestas);
     DECLARE @Seguimiento TABLE (IdPedido INT, Estado NVARCHAR(20));

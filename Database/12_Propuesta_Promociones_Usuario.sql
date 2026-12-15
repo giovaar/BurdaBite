@@ -1,4 +1,7 @@
-﻿:ON ERROR EXIT
+:ON ERROR EXIT
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 -- Revisar con los contratos reales antes de aplicar. Sin datos iniciales ni credenciales.
 IF DB_NAME() <> N'BurgerBite_Dev' AND DB_NAME() NOT LIKE N'BurgerBite[_]Demo%'
     THROW 50001, N'Base de datos incorrecta.', 1;

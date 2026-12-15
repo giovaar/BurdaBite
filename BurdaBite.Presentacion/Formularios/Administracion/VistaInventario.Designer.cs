@@ -7,6 +7,7 @@ partial class VistaInventario
     private TabControl pestanas = null!;
     private FlowLayoutPanel acciones = null!;
     internal Button registrar = null!;
+    internal Button insumos = null!;
     internal TabPage existencias = null!;
     internal TabPage movimientos = null!;
     internal DataGridView productos = null!;
@@ -17,6 +18,7 @@ partial class VistaInventario
         pestanas = new TabControl();
         acciones = new FlowLayoutPanel();
         registrar = new Button();
+        insumos = new Button { Text = "Insumos y recetas", AutoSize = true };
         existencias = new TabPage();
         movimientos = new TabPage();
         productos = new DataGridView();
@@ -38,6 +40,7 @@ partial class VistaInventario
         acciones.Dock = DockStyle.Top;
         acciones.AutoSize = true;
         acciones.Controls.Add(registrar);
+        acciones.Controls.Add(insumos);
         
         registrar.Name = "registrar";
         registrar.Text = "Registrar movimiento";

@@ -2,9 +2,9 @@ namespace BurdaBite;
 
 internal static class Tema
 {
-    internal static readonly Color Carbon = Color.FromArgb(17, 17, 17);
-    internal static readonly Color Crema = Color.FromArgb(242, 237, 228);
-    internal static readonly Color Amarillo = Color.FromArgb(212, 175, 55);
+    internal static readonly Color Carbon = Color.FromArgb(20, 20, 20);
+    internal static readonly Color Crema = Color.FromArgb(247, 243, 234);
+    internal static readonly Color Amarillo = Color.FromArgb(212, 173, 54);
     internal static readonly Color Naranja = Color.FromArgb(229, 57, 53);
     internal static readonly Color GrisClaro = Color.FromArgb(229, 231, 235);
     internal static readonly Color Rojo = Color.FromArgb(229, 57, 53);
@@ -26,6 +26,8 @@ internal static class Tema
             Margin = new Padding(4)
         };
         boton.FlatAppearance.BorderSize = 0;
+        boton.GotFocus += EnfocarBoton;
+        boton.LostFocus += DesenfocarBoton;
         if (accion is not null) boton.Click += (_, _) => accion();
         return boton;
     }
@@ -45,6 +47,8 @@ internal static class Tema
 
     internal static void Estilizar(Control raiz)
     {
+        raiz.BackColor = Paleta(raiz.BackColor);
+        raiz.ForeColor = Paleta(raiz.ForeColor);
         if (raiz is DataGridView tabla) EstilizarTabla(tabla);
         else if (raiz is Button boton) EstilizarBoton(boton);
         else if (raiz is TextBox caja) EstilizarTextBox(caja);
@@ -92,6 +96,38 @@ internal static class Tema
         if (boton.FlatAppearance.MouseOverBackColor == Color.Empty || boton.FlatAppearance.MouseOverBackColor == boton.BackColor)
             boton.FlatAppearance.MouseOverBackColor = ControlPaint.Light(boton.BackColor, 0.85f);
         boton.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(boton.BackColor, 0.08f);
+        boton.GotFocus -= EnfocarBoton;
+        boton.LostFocus -= DesenfocarBoton;
+        boton.GotFocus += EnfocarBoton;
+        boton.LostFocus += DesenfocarBoton;
+    }
+
+    private static void EnfocarBoton(object? sender, EventArgs e)
+    {
+        if (sender is not Button boton) return;
+        boton.FlatAppearance.BorderSize = 2;
+        boton.FlatAppearance.BorderColor = boton.BackColor == Tema.Carbon ? Tema.Amarillo : Tema.Carbon;
+    }
+
+    private static void DesenfocarBoton(object? sender, EventArgs e)
+    {
+        if (sender is Button boton) boton.FlatAppearance.BorderSize = 0;
+    }
+
+    private static Color Paleta(Color color) => color.ToArgb() switch
+    {
+        unchecked((int)0xFF111111) => Carbon,
+        unchecked((int)0xFFF2EDE4) => Crema,
+        unchecked((int)0xFFD4AF37) => Amarillo,
+        _ => color
+    };
+
+    internal static void Navegacion(Button boton, bool seleccionado)
+    {
+        boton.BackColor = seleccionado ? Amarillo : Carbon;
+        boton.ForeColor = seleccionado ? Carbon : Color.White;
+        boton.FlatAppearance.MouseOverBackColor = seleccionado ? Color.FromArgb(230, 191, 77) : Color.FromArgb(54, 49, 38);
+        boton.FlatAppearance.MouseDownBackColor = seleccionado ? Color.FromArgb(196, 152, 37) : Color.FromArgb(72, 63, 44);
     }
 
     private static bool TieneColorPersonalizado(Button boton) =>
@@ -145,6 +181,18 @@ internal static class Tema
         FormatearColumnas(tabla, null);
         tabla.CellFormatting -= ColorearEstado;
         tabla.CellFormatting += ColorearEstado;
+        tabla.DataError -= ControlarErrorDatos;
+        tabla.DataError += ControlarErrorDatos;
+    }
+
+    private static void ControlarErrorDatos(object? sender, DataGridViewDataErrorEventArgs e)
+    {
+        // Conserva el diagnóstico para corregir el defecto sin abrir el diálogo modal de WinForms.
+        e.ThrowException = false;
+        if (sender is DataGridView tabla)
+            BurdaBite.Negocio.Diagnostico.RegistrarError(
+                $"DataGridView {tabla.Name}; fila {e.RowIndex}; columna {e.ColumnIndex}; contexto {e.Context}",
+                e.Exception ?? new InvalidOperationException("Error de datos sin excepción asociada."));
     }
 
     private static void ColorearEstado(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -171,6 +219,30 @@ internal static class Tema
         if (sender is not DataGridView tabla) return;
         foreach (DataGridViewColumn columna in tabla.Columns)
         {
+            columna.HeaderText = columna.DataPropertyName switch
+            {
+                "Id" => "ID",
+                "IdCategoria" => "ID categoría",
+                "IdProducto" => "ID producto",
+                "ProductoNombre" => "Producto",
+                "InicioPanama" => "Inicio (Panamá)",
+                "FinPanama" => "Fin (Panamá)",
+                "FechaPanama" => "Fecha (Panamá)",
+                "Telefono" => "Teléfono",
+                "Metodo" => "Método",
+                "Numero" => "N.º de pedido",
+                "StockMinimo" => "Stock mínimo",
+                "FechaRegistro" => "Fecha de registro",
+                "FechaPedido" => "Fecha del pedido",
+                "FechaConfirmacion" => "Fecha de confirmación",
+                "PorcentajeDescuento" => "Descuento (%)",
+                "EsperaMinutos" => "Espera (min)",
+                "MontoObjetivo" => "Objetivo",
+                "FechaInicio" => "Inicio",
+                "FechaFin" => "Fin",
+                "TipoMeta" => "Tipo de meta",
+                _ => columna.HeaderText
+            };
             var tipo = Nullable.GetUnderlyingType(columna.ValueType ?? typeof(object)) ?? columna.ValueType;
             if (tipo == typeof(DateTime)) columna.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
             if (tipo == typeof(decimal))
